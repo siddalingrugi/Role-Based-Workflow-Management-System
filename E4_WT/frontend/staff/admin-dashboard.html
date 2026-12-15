@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | VICMS</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/staff/staff.css">
+</head>
+<body class="staff-dashboard-page">
+    <div class="staff-dashboard-layout admin-dashboard">
+        <aside class="staff-sidebar admin-sidebar">
+            <a href="/staff" class="staff-sidebar-brand">
+                <div class="staff-brand-logo">V</div>
+                <div><h2>VICMS</h2><span>ADMINISTRATION</span></div>
+            </a>
+            <div class="staff-department-label">SYSTEM CONTROL</div>
+            <nav class="staff-sidebar-nav" id="adminNavigation">
+                <a class="active" href="#overview" data-section="overview">▦ <span>Overview</span></a>
+                <a href="#staff-management" data-section="staff-management">♙ <span>Staff Management</span></a>
+                <a href="#customer-management" data-section="customer-management">♧ <span>Policyholders</span></a>
+                <a href="#policy-management" data-section="policy-management">📄 <span>Policies</span></a>
+                <a href="#vehicle-management" data-section="vehicle-management">🚘 <span>Vehicles</span></a>
+                <a href="#claim-management" data-section="claim-management">▤ <span>Claims</span></a>
+                <a href="#assessment-overview" data-section="assessment-overview">🔍 <span>Assessments</span></a>
+                <a href="#payment-overview" data-section="payment-overview">₹ <span>Payments</span></a>
+                <a href="#audit-history" data-section="audit-history">◷ <span>Audit History</span></a>
+                <a href="#kaggle-dataset" data-section="kaggle-dataset">📊 <span>Kaggle Analytics</span></a>
+                <a href="#os-monitor" data-section="os-monitor">⚙ <span>OS Engine Monitor</span></a>
+                <a href="#admin-profile" data-section="admin-profile">🛡 <span>Admin Profile</span></a>
+            </nav>
+            <button id="adminLogoutButton" class="staff-sidebar-logout" type="button">↪ Logout</button>
+        </aside>
+
+        <main class="staff-dashboard-main">
+            <header class="staff-dashboard-topbar">
+                <div>
+                    <p class="staff-dashboard-breadcrumb" id="adminBreadcrumb">Staff Portal / Admin / Overview</p>
+                    <h2 id="adminPageTitle">Administrator Overview</h2>
+                </div>
+                <div class="staff-topbar-right">
+                    <div class="staff-notif-pill" id="adminStatusPill">● System Online · DB Connected</div>
+                    <div class="staff-topbar-user">
+                        <div class="staff-user-avatar" id="adminAvatar">A</div>
+                        <div>
+                            <strong id="adminUserName">Administrator</strong>
+                            <span>System Administrator</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="staff-dashboard-content">
+                <!-- 1. OVERVIEW -->
+                <section class="staff-section-view" id="overview">
+                    <section class="staff-welcome-card admin-welcome-card">
+                        <div>
+                            <span class="staff-welcome-label">VEHICLE INSURANCE CLAIM MANAGEMENT SYSTEM</span>
+                            <h1>Welcome, <span id="adminWelcomeName">Admin</span></h1>
+                            <p>Central governance across staff accounts, policyholders, policies, claims, assessments, payments, and live engine telemetry.</p>
+                        </div>
+                        <div class="admin-welcome-icon">✦</div>
+                    </section>
+
+                    <div class="staff-stats-grid admin-stats-grid">
+                        <article class="staff-stat-card"><div class="staff-stat-icon">♙</div><div><p>Staff Accounts</p><h2 id="adminTotalStaff">—</h2><small id="adminActiveStaff">Active —</small></div></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">♧</div><div><p>Policyholders</p><h2 id="adminTotalCustomers">—</h2><small>Verified customers</small></div></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">📄</div><div><p>Policies</p><h2 id="adminTotalPolicies">—</h2><small>Active &amp; historical</small></div></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">🚘</div><div><p>Vehicles</p><h2 id="adminTotalVehicles">—</h2><small>Insured fleet</small></div></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">▤</div><div><p>Total Claims</p><h2 id="adminTotalClaims">—</h2><small>Recorded claims</small></div></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">◷</div><div><p>Pending Claims</p><h2 id="adminPendingClaims">—</h2><small>Active workflow pipeline</small></div></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">✓</div><div><p>Approved Claims</p><h2 id="adminApprovedClaims">—</h2><small>Approved or paying</small></div></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">✕</div><div><p>Rejected Claims</p><h2 id="adminRejectedClaims">—</h2><small>Denied claims</small></div></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">🔍</div><div><p>Assessments</p><h2 id="adminTotalAssessments">—</h2><small>Surveyor reports</small></div></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">₹</div><div><p>Claim Payments</p><h2 id="adminTotalPayments">—</h2><small id="adminTotalPaidAmount">Total ₹0.00</small></div></article>
+                    </div>
+
+                    <div class="staff-charts-grid">
+                        <article class="staff-chart-card">
+                            <h3>Normalized Workflow Status Distribution</h3>
+                            <div id="adminWorkflowChart"><p class="vicms-loading-box">Loading workflow distribution...</p></div>
+                        </article>
+                        <article class="staff-chart-card">
+                            <h3>Legacy Dataset Status Breakdown</h3>
+                            <div id="adminLegacyChart"><p class="vicms-loading-box">Loading status breakdown...</p></div>
+                        </article>
+                    </div>
+
+                    <div class="staff-charts-grid" style="margin-top:20px;">
+                        <article class="staff-chart-card">
+                            <h3>Recent Audit Activity</h3>
+                            <div id="adminRecentAuditList"><p class="vicms-loading-box">Loading recent audit events...</p></div>
+                        </article>
+                        <article class="staff-chart-card">
+                            <h3>Latest Claim Filings</h3>
+                            <div id="adminRecentClaimsList"><p class="vicms-loading-box">Loading recent claims...</p></div>
+                        </article>
+                    </div>
+
+                    <p id="adminOverviewError" class="form-message error" role="status"></p>
+                </section>
+
+                <!-- 2. STAFF MANAGEMENT -->
+                <section class="staff-section-view" id="staff-management" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <div>
+                                <h2>Staff Account Management</h2>
+                                <p>Create staff accounts with bcrypt-hashed passwords and activate or deactivate portal access.</p>
+                            </div>
+                        </div>
+                        <form id="adminCreateStaffForm" class="admin-create-form">
+                            <label>Full Name<input name="full_name" maxlength="150" placeholder="e.g. Ananya Sharma" required></label>
+                            <label>Username<input name="username" minlength="3" maxlength="60" pattern="[A-Za-z0-9._-]{3,60}" placeholder="e.g. finance.officer" required></label>
+                            <label>Password (8+ chars)<input name="password" type="password" minlength="8" placeholder="Minimum 8 characters" required></label>
+                            <label>Staff Role
+                                <select name="staff_role" required>
+                                    <option value="">Choose role</option>
+                                    <option value="CLAIMS_OFFICER">Claims Officer</option>
+                                    <option value="SURVEYOR">Surveyor</option>
+                                    <option value="FINANCE_OFFICER">Finance Officer</option>
+                                    <option value="ADMIN">Administrator</option>
+                                </select>
+                            </label>
+                            <button class="staff-primary-button" type="submit">Create Staff Account</button>
+                            <p id="adminCreateStaffMessage" class="form-message" role="status" aria-live="polite"></p>
+                        </form>
+                        <div class="table-toolbar">
+                            <input id="staffSearch" class="admin-search" type="search" placeholder="Search staff by name, username or ID">
+                            <select id="staffRoleFilter" class="admin-search">
+                                <option value="">All Roles</option>
+                                <option value="ADMIN">ADMIN</option>
+                                <option value="FINANCE_OFFICER">FINANCE_OFFICER</option>
+                                <option value="CLAIMS_OFFICER">CLAIMS_OFFICER</option>
+                                <option value="SURVEYOR">SURVEYOR</option>
+                            </select>
+                            <select id="staffStatusFilter" class="admin-search">
+                                <option value="">All Statuses</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-data-table">
+                                <thead><tr><th>ID</th><th>Full Name</th><th>Username</th><th>Role</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
+                                <tbody id="adminStaffTable"><tr><td colspan="7">Loading staff...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 3. POLICYHOLDERS -->
+                <section class="staff-section-view" id="customer-management" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <div><h2>Customer / Policyholder Management</h2><p>Verified policyholder directory in <code>kaggle_auto_insurance_db</code>.</p></div>
+                        </div>
+                        <div class="table-toolbar">
+                            <input id="customerSearch" class="admin-search" type="search" placeholder="Search ID, name, city, state or ZIP">
+                            <select id="customerCreditFilter" class="admin-search">
+                                <option value="">All Credit Bands</option>
+                                <option value="excellent">Excellent</option>
+                                <option value="good">Good</option>
+                                <option value="fair">Fair</option>
+                                <option value="poor">Poor</option>
+                            </select>
+                            <span id="customerPageInfo" class="table-page-info"></span>
+                            <div>
+                                <button id="customerPrev" class="staff-secondary-button" type="button">Previous</button>
+                                <button id="customerNext" class="staff-secondary-button" type="button">Next</button>
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-data-table">
+                                <thead><tr><th>Policyholder ID</th><th>Full Name</th><th>Date of Birth</th><th>City</th><th>State</th><th>ZIP</th><th>Licensed Since</th><th>Credit Band</th><th>Records</th></tr></thead>
+                                <tbody id="adminCustomerTable"><tr><td colspan="9">Loading policyholders...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 4. POLICY MANAGEMENT -->
+                <section class="staff-section-view" id="policy-management" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <div><h2>Policy Management</h2><p>Insurance policies, coverage tiers, deductibles, and linked vehicles.</p></div>
+                        </div>
+                        <div class="table-toolbar">
+                            <input id="policySearch" class="admin-search" type="search" placeholder="Search policy number, policyholder, VIN, make or model">
+                            <select id="policyStatusFilter" class="admin-search">
+                                <option value="">All Statuses</option>
+                                <option value="active">Active</option>
+                                <option value="expired">Expired</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                            <select id="policyCoverageFilter" class="admin-search">
+                                <option value="">All Coverages</option>
+                                <option value="liability">Liability</option>
+                                <option value="collision">Collision</option>
+                                <option value="comprehensive">Comprehensive</option>
+                            </select>
+                            <span id="policyPageInfo" class="table-page-info"></span>
+                            <div>
+                                <button id="policyPrev" class="staff-secondary-button" type="button">Previous</button>
+                                <button id="policyNext" class="staff-secondary-button" type="button">Next</button>
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-data-table">
+                                <thead><tr><th>Policy #</th><th>Policyholder</th><th>Vehicle</th><th>VIN</th><th>Coverage</th><th>Deductible</th><th>Annual Premium</th><th>Period</th><th>Status</th></tr></thead>
+                                <tbody id="adminPolicyTable"><tr><td colspan="9">Loading policies...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 5. VEHICLE MANAGEMENT -->
+                <section class="staff-section-view" id="vehicle-management" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <div><h2>Vehicle Management</h2><p>Insured vehicles registered across policies.</p></div>
+                        </div>
+                        <div class="table-toolbar">
+                            <input id="vehicleSearch" class="admin-search" type="search" placeholder="Search VIN, make, model, year or ID">
+                            <select id="vehicleBodyFilter" class="admin-search">
+                                <option value="">All Body Types</option>
+                                <option value="sedan">Sedan</option>
+                                <option value="suv">SUV</option>
+                                <option value="pickup">Pickup</option>
+                                <option value="hatchback">Hatchback</option>
+                                <option value="coupe">Coupe</option>
+                                <option value="van">Van</option>
+                            </select>
+                            <span id="vehiclePageInfo" class="table-page-info"></span>
+                            <div>
+                                <button id="vehiclePrev" class="staff-secondary-button" type="button">Previous</button>
+                                <button id="vehicleNext" class="staff-secondary-button" type="button">Next</button>
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-data-table">
+                                <thead><tr><th>Vehicle ID</th><th>VIN</th><th>Make</th><th>Model</th><th>Year</th><th>Body Type</th><th>Market Value</th><th>Policies</th></tr></thead>
+                                <tbody id="adminVehicleTable"><tr><td colspan="8">Loading vehicles...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 6. CLAIM MANAGEMENT -->
+                <section class="staff-section-view" id="claim-management" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <div><h2>Claim Management &amp; Workflow Inspection</h2><p>Inspect any claim's full workflow path, assessment, payments, and audit history.</p></div>
+                        </div>
+                        <div class="table-toolbar">
+                            <input id="claimSearch" class="admin-search" type="search" placeholder="Search claim #, ID, policy #, policyholder or peril">
+                            <select id="claimStatusFilter" class="admin-search">
+                                <option value="">All Workflow States</option>
+                                <option value="SUBMITTED">SUBMITTED</option>
+                                <option value="UNDER_REVIEW">UNDER_REVIEW</option>
+                                <option value="CORRECTION_REQUESTED">CORRECTION_REQUESTED</option>
+                                <option value="ASSESSMENT_PENDING">ASSESSMENT_PENDING</option>
+                                <option value="ASSESSED">ASSESSED</option>
+                                <option value="REPAIR_DOCUMENTS_PENDING">REPAIR_DOCUMENTS_PENDING</option>
+                                <option value="ADDITIONAL_INFORMATION_REQUESTED">ADDITIONAL_INFORMATION_REQUESTED</option>
+                                <option value="CLAIMS_OFFICER_REVIEW">CLAIMS_OFFICER_REVIEW</option>
+                                <option value="APPROVED">APPROVED</option>
+                                <option value="REIMBURSEMENT_RECORDED">REIMBURSEMENT_RECORDED</option>
+                                <option value="REJECTED">REJECTED</option>
+                                <option value="CLOSED">CLOSED</option>
+                            </select>
+                            <select id="claimSortFilter" class="admin-search">
+                                <option value="">Default Sort (Newest)</option>
+                                <option value="claim_amount:desc">E1 Merge Sort: Amount High → Low</option>
+                                <option value="claim_amount:asc">E1 Merge Sort: Amount Low → High</option>
+                                <option value="claim_id:desc">E1 Merge Sort: Claim ID High → Low</option>
+                                <option value="claim_id:asc">E1 Merge Sort: Claim ID Low → High</option>
+                            </select>
+                            <span id="claimPageInfo" class="table-page-info"></span>
+                            <div>
+                                <button id="claimPrev" class="staff-secondary-button" type="button">Previous</button>
+                                <button id="claimNext" class="staff-secondary-button" type="button">Next</button>
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-data-table">
+                                <thead><tr><th>Claim</th><th>Policy</th><th>Policyholder</th><th>Reported</th><th>Peril</th><th>Claimed</th><th>Paid</th><th>Workflow</th><th>Details</th></tr></thead>
+                                <tbody id="adminClaimTable"><tr><td colspan="9">Loading claims...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 7. ASSESSMENT OVERVIEW -->
+                <section class="staff-section-view" id="assessment-overview" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <div><h2>Assessment Overview</h2><p>Surveyor inspection reports recorded in the <code>assessments</code> table.</p></div>
+                        </div>
+                        <div class="table-toolbar">
+                            <input id="assessmentSearch" class="admin-search" type="search" placeholder="Search claim #, surveyor, report reference or description">
+                            <span id="assessmentPageInfo" class="table-page-info"></span>
+                            <div>
+                                <button id="assessmentPrev" class="staff-secondary-button" type="button">Previous</button>
+                                <button id="assessmentNext" class="staff-secondary-button" type="button">Next</button>
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-data-table">
+                                <thead><tr><th>ID</th><th>Claim #</th><th>Policyholder</th><th>Surveyor</th><th>Date</th><th>Reference</th><th>Repair Estimate</th><th>Status</th><th>Description</th></tr></thead>
+                                <tbody id="adminAssessmentTable"><tr><td colspan="9">Loading assessments...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 8. PAYMENT OVERVIEW -->
+                <section class="staff-section-view" id="payment-overview" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <div><h2>Payment Overview</h2><p>Disbursements recorded in <code>claim_payments</code>.</p></div>
+                        </div>
+                        <div class="table-toolbar">
+                            <input id="paymentSearch" class="admin-search" type="search" placeholder="Search payment ID, claim #, policyholder or payee">
+                            <select id="paymentMethodFilter" class="admin-search">
+                                <option value="">All Methods</option>
+                                <option value="bank_transfer">Bank Transfer</option>
+                                <option value="check">Cheque</option>
+                                <option value="card">Card</option>
+                            </select>
+                            <span id="paymentPageInfo" class="table-page-info"></span>
+                            <div>
+                                <button id="paymentPrev" class="staff-secondary-button" type="button">Previous</button>
+                                <button id="paymentNext" class="staff-secondary-button" type="button">Next</button>
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-data-table">
+                                <thead><tr><th>Payment ID</th><th>Claim #</th><th>Policyholder</th><th>Paid On</th><th>Amount</th><th>Payee</th><th>Method</th></tr></thead>
+                                <tbody id="adminPaymentTable"><tr><td colspan="7">Loading payments...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 9. AUDIT HISTORY -->
+                <section class="staff-section-view" id="audit-history" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <div><h2>Audit History</h2><p>Recorded claim workflow and assessment events. (Staff account operations are not stored here because <code>audit_history.claim_id</code> is required.)</p></div>
+                        </div>
+                        <div class="table-toolbar">
+                            <input id="auditSearch" class="admin-search" type="search" placeholder="Search claim ID, staff, action, value or remarks">
+                            <select id="auditActionFilter" class="admin-search">
+                                <option value="">All Actions</option>
+                                <option value="STATUS_TRANSITION">STATUS_TRANSITION</option>
+                                <option value="PAYMENT_RECORDED">PAYMENT_RECORDED</option>
+                            </select>
+                            <span id="auditPageInfo" class="table-page-info"></span>
+                            <div>
+                                <button id="auditPrev" class="staff-secondary-button" type="button">Previous</button>
+                                <button id="auditNext" class="staff-secondary-button" type="button">Next</button>
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-data-table">
+                                <thead><tr><th>Audit</th><th>Claim</th><th>Staff</th><th>Assessment</th><th>Action</th><th>Old</th><th>New</th><th>Remarks</th><th>Timestamp</th></tr></thead>
+                                <tbody id="adminAuditTable"><tr><td colspan="9">Loading audit history...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 10. KAGGLE DATASET ANALYTICS -->
+                <section class="staff-section-view" id="kaggle-dataset" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <div><h2>Kaggle Vehicle Insurance Dataset Analytics (Read-Only)</h2><p>All 8,630 records from <code>VehicleInsuranceData.csv</code>. Reference codes (<code>KAG-</code>) are synthetic CSV row indices, not live MySQL records.</p></div>
+                        </div>
+                        <div class="staff-stats-grid admin-stats-grid">
+                            <article class="staff-stat-card"><div><p>Total Records</p><h2 id="kaggleTotalRecords">—</h2><small id="kaggleMissingInfo">0 missing values</small></div></article>
+                            <article class="staff-stat-card"><div><p>Average CLV</p><h2 id="kaggleAverageClv">—</h2><small>Customer lifetime value</small></div></article>
+                            <article class="staff-stat-card"><div><p>Avg Monthly Premium</p><h2 id="kaggleAveragePremium">—</h2><small>CSV dataset average</small></div></article>
+                            <article class="staff-stat-card"><div><p>Total Claim Amount</p><h2 id="kaggleTotalClaimAmount">—</h2><small id="kaggleAvgClaimAmount">Avg —</small></div></article>
+                        </div>
+
+                        <div class="staff-charts-grid">
+                            <article class="staff-chart-card"><h3>Claim Amount Distribution</h3><div id="kaggleClaimDistChart"></div></article>
+                            <article class="staff-chart-card"><h3>Policy Type Distribution</h3><div id="kagglePolicyChart"></div></article>
+                            <article class="staff-chart-card"><h3>Coverage Distribution</h3><div id="kaggleCoverageChart"></div></article>
+                            <article class="staff-chart-card"><h3>Vehicle Class Distribution</h3><div id="kaggleVehicleChart"></div></article>
+                            <article class="staff-chart-card"><h3>Sales Channel Distribution</h3><div id="kaggleChannelChart"></div></article>
+                            <article class="staff-chart-card"><h3>Marketing Response Breakdown</h3><div id="kaggleResponseChart"></div></article>
+                        </div>
+
+                        <div class="table-toolbar" style="margin-top:20px;">
+                            <input id="kaggleSearch" class="admin-search" type="search" placeholder="Search any CSV column...">
+                            <select id="kagglePolicyFilter" class="admin-search"><option value="">All Policy Types</option><option>Personal Auto</option><option>Corporate Auto</option><option>Special Auto</option></select>
+                            <select id="kaggleCoverageFilter" class="admin-search"><option value="">All Coverage</option><option>Basic</option><option>Extended</option><option>Premium</option></select>
+                            <select id="kaggleVehicleFilter" class="admin-search"><option value="">All Vehicle Classes</option><option>Four-Door Car</option><option>Two-Door Car</option><option>SUV</option><option>Sports Car</option><option>Luxury Car</option><option>Luxury SUV</option></select>
+                            <select id="kaggleChannelFilter" class="admin-search"><option value="">All Sales Channels</option><option>Agent</option><option>Branch</option><option>Call Center</option><option>Web</option></select>
+                        </div>
+                        <p id="kaggleDatasetMessage" class="form-message" role="status" aria-live="polite"></p>
+                        <div class="admin-table-container">
+                            <table class="admin-data-table">
+                                <thead id="kaggleTableHead"></thead>
+                                <tbody id="kaggleTableBody"><tr><td>Loading dataset...</td></tr></tbody>
+                            </table>
+                        </div>
+                        <div class="table-toolbar">
+                            <span id="kagglePageInfo" class="table-page-info">Page 1</span>
+                            <div>
+                                <button id="kagglePrevPage" class="staff-secondary-button" type="button">Previous</button>
+                                <button id="kaggleNextPage" class="staff-secondary-button" type="button">Next</button>
+                            </div>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 11. OS ENGINE MONITOR -->
+                <section class="staff-section-view" id="os-monitor" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                            <div>
+                                <h2>E3 Operating System Engine Monitor</h2>
+                                <p>Live telemetry from <code>Kernel</code>, FCFS <code>CPUScheduler</code>, <code>ProcessManager</code>, <code>ResourceManager</code>, <code>Mutex</code>, <code>MemoryManager</code>, <code>IOManager</code>, and <code>FileSystemManager</code>.</p>
+                            </div>
+                            <button id="osRefreshBtn" class="staff-primary-button" type="button">↻ Refresh Telemetry</button>
+                        </div>
+
+                        <div class="staff-stats-grid admin-stats-grid">
+                            <article class="staff-stat-card"><div><p>Kernel Status</p><h2 id="osKernelStatus">—</h2><small id="osUptime">Uptime —</small></div></article>
+                            <article class="staff-stat-card"><div><p>Active Processes</p><h2 id="osActiveCount">—</h2><small id="osProcessTotals">Created 0 · Completed 0</small></div></article>
+                            <article class="staff-stat-card"><div><p>FCFS Ready Queue</p><h2 id="osReadyQueueLen">—</h2><small id="osDispatchedCount">Dispatched 0</small></div></article>
+                            <article class="staff-stat-card"><div><p>Memory Used</p><h2 id="osMemoryUsed">—</h2><small id="osMemoryFree">Available —</small></div></article>
+                            <article class="staff-stat-card"><div><p>Waiting Locks</p><h2 id="osWaitingLocks">—</h2><small id="osMutexState">Mutex: Unlocked</small></div></article>
+                            <article class="staff-stat-card"><div><p>Active I/O Requests</p><h2 id="osIoActive">—</h2><small id="osIoTotals">Total I/O 0 · Syscalls 0</small></div></article>
+                        </div>
+
+                        <div class="staff-os-grid">
+                            <article class="staff-os-card">
+                                <h3>Simulated Process Memory &amp; Host Heap</h3>
+                                <p id="osMemoryPctLabel" style="margin:0 0 6px;font-size:13px;color:#475569;">0% simulated utilized</p>
+                                <div class="vicms-meter"><div class="vicms-meter-fill" id="osMemoryBar" style="width:0%"></div></div>
+                                <p id="osNodeMemoryLabel" style="margin:6px 0;font-size:12px;color:#0F766E;font-weight:600;">Node.js RSS: — · Heap: —</p>
+                                <div id="osMemoryAllocList" style="font-size:12px;color:#475569;margin-top:8px;">No active simulated process memory allocations.</div>
+                            </article>
+
+                            <article class="staff-os-card">
+                                <h3>FCFS CPU Scheduling &amp; Process States</h3>
+                                <p style="margin:0 0 6px;font-size:13px;"><strong>Policy:</strong> <span id="osSchedulerPolicy">FCFS</span></p>
+                                <p id="osProcessStateSummary" style="margin:0 0 8px;font-size:12px;color:#475569;">NEW 0 · READY 0 · RUNNING 0 · WAITING 0 · TERMINATED 0</p>
+                                <div id="osReadyQueueList" style="font-size:12px;color:#475569;">Ready queue is currently empty.</div>
+                                <div id="osRecentDispatchesList" style="font-size:12px;color:#475569;margin-top:8px;">No dispatches yet.</div>
+                            </article>
+
+                            <article class="staff-os-card">
+                                <h3>FIFO Claim Locks &amp; Wait-For Graph</h3>
+                                <p id="osDeadlockPolicy" style="margin:0 0 8px;font-size:12px;color:#0F766E;font-weight:600;">Mutual Exclusion + FIFO + Wait-For Detection</p>
+                                <div id="osWaitForGraphList" style="font-size:12px;color:#475569;margin-bottom:8px;">Wait-for graph is empty (cycle-free).</div>
+                                <div id="osLockManagerList" style="font-size:12px;color:#475569;">No claim locks acquired yet.</div>
+                                <div id="osResourceLocksList" style="font-size:12px;color:#475569;margin-top:8px;">Loading resources...</div>
+                            </article>
+
+                            <article class="staff-os-card">
+                                <h3>I/O Devices &amp; Simulated Trace FileSystem</h3>
+                                <p id="osFsNote" style="margin:0 0 8px;font-size:12px;color:#0F766E;font-weight:600;">Simulated Virtual FileSystem: 0 active trace files</p>
+                                <div id="osDevicesList" style="font-size:12px;color:#475569;">Loading devices...</div>
+                                <div id="osRecentIoList" style="font-size:12px;color:#475569;margin-top:8px;">No I/O operations logged yet.</div>
+                            </article>
+                        </div>
+
+                        <h3 style="margin:24px 0 10px;color:#0b2239;">FIFO Lock &amp; Deadlock Prevention Event Log</h3>
+                        <div class="admin-table-container">
+                            <table class="admin-data-table">
+                                <thead><tr><th>Event</th><th>Resource</th><th>Process ID</th><th>Actor</th><th>Details</th><th>Timestamp</th></tr></thead>
+                                <tbody id="osLockEventsTable"><tr><td colspan="6">No lock events recorded yet.</td></tr></tbody>
+                            </table>
+                        </div>
+
+                        <h3 style="margin:24px 0 10px;color:#0b2239;">Recent Kernel Process Executions</h3>
+                        <div class="admin-table-container">
+                            <table class="admin-data-table">
+                                <thead><tr><th>Process ID</th><th>Operation</th><th>Actor</th><th>Resource</th><th>Device</th><th>Memory</th><th>State / Lock</th><th>Duration</th><th>Timestamp</th></tr></thead>
+                                <tbody id="osActivityTable"><tr><td colspan="9">Loading OS activity...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 12. ADMIN PROFILE -->
+                <section class="staff-section-view" id="admin-profile" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading"><div><h2>Administrator Profile &amp; Engine Summary</h2><p>Authenticated administrator account and E1 DAA algorithm verification.</p></div></div>
+                        <div class="admin-system-info">
+                            <div><span>Full Name</span><strong id="profileName">—</strong></div>
+                            <div><span>Username</span><strong id="profileUsername">—</strong></div>
+                            <div><span>Staff ID</span><strong id="profileStaffId">—</strong></div>
+                            <div><span>Role</span><strong id="profileRole">ADMIN</strong></div>
+                            <div><span>Active Database</span><strong>kaggle_auto_insurance_db</strong></div>
+                            <div><span>API Status</span><strong id="adminApiStatus">Connected</strong></div>
+                        </div>
+
+                        <h3 style="margin:24px 0 10px;color:#0b2239;">E1 DAA Algorithm Complexity &amp; Claim Lookup</h3>
+                        <div class="table-toolbar">
+                            <input id="daaClaimIdInput" class="admin-search" type="number" min="1" placeholder="Enter Claim ID to run MergeSort + BinarySearch">
+                            <button id="daaRunLookupBtn" class="staff-primary-button" type="button">Run E1 Binary Search</button>
+                        </div>
+                        <p id="daaLookupResult" class="form-message" role="status"></p>
+                        <div id="daaComplexityCards" class="staff-os-grid"></div>
+                    </section>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <!-- Admin Claim Workflow Detail Modal -->
+    <div class="staff-modal-backdrop" id="adminClaimModal" hidden>
+        <div class="staff-modal-panel">
+            <div class="staff-modal-head">
+                <h2 id="adminModalTitle">Claim Workflow Details</h2>
+                <button type="button" class="staff-modal-close" id="adminModalClose" aria-label="Close">×</button>
+            </div>
+            <div id="adminModalBody"></div>
+        </div>
+    </div>
+
+    <script src="/staff/staff-session.js"></script>
+    <script src="/staff/staff-ui.js"></script>
+    <script src="/staff/admin-dashboard.js"></script>
+    <script src="/staff/kaggle-analytics.js"></script>
+</body>
+</html>

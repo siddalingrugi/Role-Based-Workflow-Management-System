@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Claim | VICMS</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/customer/customer.css">
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-layout">
+        <aside class="dashboard-sidebar">
+            <a href="/customer" class="dashboard-brand">
+                <span class="brand-icon">V</span>
+                <span>VICMS<br>CUSTOMER</span>
+            </a>
+            <p class="sidebar-label">CUSTOMER MENU</p>
+            <nav class="sidebar-nav">
+                <a href="/customer/dashboard"><span>▦</span> Dashboard</a>
+                <a href="/customer/profile"><span>♙</span> My Profile</a>
+                <a href="/customer/policies"><span>📄</span> My Policies</a>
+                <a href="/customer/vehicles"><span>🚘</span> My Vehicles</a>
+                <a href="/customer/claims/new" class="active"><span>＋</span> Submit Claim</a>
+                <a href="/customer/claims"><span>▤</span> My Claims</a>
+                <a href="/customer/track"><span>⌕</span> Track Claim</a>
+                <a href="/customer/payments"><span>₹</span> Payment History</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button type="button" id="customerLogoutButton"><span>↪</span> Logout</button>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-breadcrumb">Customer Portal / Submit Claim</p>
+                    <h2>Submit Insurance Claim</h2>
+                </div>
+                <div class="dashboard-user">
+                    <div class="user-avatar" id="customerAvatar">C</div>
+                    <div>
+                        <strong id="customerName">Customer</strong>
+                        <p>Policyholder</p>
+                    </div>
+                </div>
+            </header>
+
+            <section class="dashboard-content">
+                <div class="claim-form-card">
+                    <div class="dashboard-section-heading">
+                        <h2>Claim Filing Form</h2>
+                        <p>Only active policies currently within their coverage period are eligible for claim filing.</p>
+                    </div>
+
+                    <form id="claimForm" novalidate>
+                        <div class="claim-form-group">
+                            <label for="policyId">Insurance Policy *</label>
+                            <select id="policyId" name="policy_id" required>
+                                <option value="">Loading policies...</option>
+                            </select>
+                            <small id="policyCoverageHint">Select a policy to see coverage period and vehicle details.</small>
+                        </div>
+
+                        <div class="claim-form-group">
+                            <label for="vehicleInfo">Insured Vehicle</label>
+                            <input id="vehicleInfo" type="text" readonly placeholder="Select an insurance policy">
+                        </div>
+
+                        <div class="claim-form-group">
+                            <label for="incidentDate">Loss / Incident Date *</label>
+                            <input id="incidentDate" name="loss_date" type="date" required>
+                        </div>
+
+                        <div class="claim-form-group">
+                            <label for="lossState">Loss State Code *</label>
+                            <input id="lossState" name="loss_state" type="text" maxlength="10" required placeholder="e.g. WA, CA, TX">
+                        </div>
+
+                        <div class="claim-form-group">
+                            <label for="peril">Incident Peril *</label>
+                            <select id="peril" name="peril" required>
+                                <option value="">Select incident type</option>
+                                <option value="animal">Animal</option>
+                                <option value="collision">Collision</option>
+                                <option value="fire">Fire</option>
+                                <option value="flood">Flood</option>
+                                <option value="glass">Glass</option>
+                                <option value="hail">Hail</option>
+                                <option value="theft">Theft</option>
+                                <option value="vandalism">Vandalism</option>
+                            </select>
+                        </div>
+
+                        <div class="claim-form-group">
+                            <label for="claimedAmount">Claim Amount (₹) *</label>
+                            <input id="claimedAmount" name="claim_amount" type="number" min="0.01" max="9999999999.99" step="0.01" placeholder="Enter claimed amount" required>
+                        </div>
+
+                        <div class="vicms-alert is-info">
+                            Note: Supporting document file uploads are not enabled because the verified <code>kaggle_auto_insurance_db</code> database does not include a <code>CLAIM_DOCUMENTS</code> table.
+                        </div>
+
+                        <p id="claimMessage" class="claim-message" role="status" aria-live="polite"></p>
+                        <div id="submittedClaimActions" style="margin-bottom:14px;"></div>
+
+                        <button type="submit" id="submitClaimButton" class="claim-submit-button">Submit Claim</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="/customer/customer-common.js"></script>
+    <script src="/customer/submit-claim.js"></script>
+</body>
+</html>

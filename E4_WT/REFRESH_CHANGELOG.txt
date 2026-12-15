@@ -1,0 +1,12 @@
+VEHICLE INSURANCE CLAIM MANAGEMENT SYSTEM — UPDATED IMPLEMENTATION
+
+- Unified customer/staff entry experience and responsive staff portal styling.
+- Updated Admin and Finance pages to use the active kaggle_auto_insurance_db schema.
+- Staff authentication supports CLAIMS_OFFICER, SURVEYOR, FINANCE_OFFICER and ADMIN roles using username/password_hash.
+- Admin APIs use policyholders, staff_accounts, claims and audit_history.
+- Finance APIs use claims and claim_payments with transactional payment recording and E1 workflow validation.
+- Claims Officer and Surveyor workflow routes use the E1 claim status validator and existing database tables.
+- Kaggle CSV remains read-only and includes all 8,630 records.
+- No SQL schema/seed files or existing database records were modified.
+- No .env files, node_modules, or Git metadata are included.
+- See PROJECT_HANDOVER.md for setup and database safety notes.

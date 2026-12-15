@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pending Reviews | VICMS</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/staff/staff.css">
+</head>
+<body class="staff-dashboard-page">
+    <div class="staff-dashboard-layout">
+        <aside class="staff-sidebar">
+            <a href="/staff" class="staff-dashboard-brand"><span class="staff-brand-icon">V</span><span>VICMS<br>CLAIMS</span></a>
+            <p class="staff-sidebar-label">CLAIMS DEPARTMENT</p>
+            <nav class="staff-sidebar-nav">
+                <a href="/staff/claims-officer/dashboard"><span>▦</span> Overview</a>
+                <a href="/staff/all-claims.html"><span>▤</span> All Claims</a>
+                <a href="/staff/pending-reviews.html" class="active"><span>◷</span> Pending Reviews</a>
+                <a href="/staff/under-investigation.html"><span>🔍</span> Under Investigation</a>
+                <a href="/staff/correction-requests.html"><span>✎</span> Correction Requests</a>
+                <a href="/staff/assessment-review.html"><span>📝</span> Assessment Review</a>
+                <a href="/staff/approved-claims.html"><span>✓</span> Approved Claims</a>
+                <a href="/staff/rejected-claims.html"><span>✕</span> Rejected Claims</a>
+                <a href="/staff/audit-history.html"><span>📜</span> Audit History</a>
+                <a href="/staff/my-profile.html"><span>♙</span> Profile</a>
+            </nav>
+            <div class="staff-sidebar-bottom"><button type="button" id="staffLogoutButton"><span>↪</span> Logout</button></div>
+        </aside>
+
+        <main class="staff-dashboard-main">
+            <header class="staff-dashboard-topbar">
+                <div>
+                    <p class="staff-dashboard-breadcrumb">Staff Portal / Claims Officer / Pending Reviews</p>
+                    <h2>Pending Reviews</h2>
+                </div>
+                <div class="staff-dashboard-user">
+                    <div class="staff-user-avatar" id="staffAvatar">C</div>
+                    <div><strong id="staffName">Claims Officer</strong><p>Claims Officer</p></div>
+                </div>
+            </header>
+
+            <section class="staff-dashboard-content">
+                <section class="staff-dashboard-section">
+                    <div class="staff-dashboard-stats">
+                        <article class="staff-stat-card"><p>Claims Awaiting Officer Action</p><h3 id="pendingReviewsCount">0</h3></article>
+                    </div>
+                </section>
+
+                <section class="staff-dashboard-section">
+                    <div class="staff-section-heading">
+                        <h2>Triage &amp; Final Review Queue</h2>
+                        <p>Includes claims in <code>SUBMITTED</code>, <code>UNDER_REVIEW</code>, <code>REPAIR_DOCUMENTS_PENDING</code>, and <code>CLAIMS_OFFICER_REVIEW</code>.</p>
+                    </div>
+                    <div class="table-toolbar">
+                        <input type="search" id="claimSearch" class="admin-search" placeholder="Search claim #, customer or policy #">
+                        <button type="button" id="resetFiltersButton" class="staff-secondary-button">Reset</button>
+                    </div>
+                    <p id="claimsResultCount" class="table-page-info">Loading...</p>
+                    <div class="admin-table-container">
+                        <table class="admin-data-table">
+                            <thead><tr><th>Claim</th><th>Customer</th><th>Policy #</th><th>Loss Date</th><th>Claimed Amount</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody id="claimsTableBody"><tr><td colspan="7">Loading pending reviews...</td></tr></tbody>
+                        </table>
+                    </div>
+                    <div class="table-toolbar" style="justify-content:center;">
+                        <button type="button" id="previousPageBtn" class="staff-secondary-button">Previous</button>
+                        <span id="pageInfoText" class="table-page-info">Page 1 of 1</span>
+                        <button type="button" id="nextPageBtn" class="staff-secondary-button">Next</button>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+    <script src="/staff/staff-session.js"></script>
+    <script src="/staff/staff-ui.js"></script>
+    <script src="/staff/claims-common.js"></script>
+    <script src="/staff/pending-reviews.js"></script>
+</body>
+</html>

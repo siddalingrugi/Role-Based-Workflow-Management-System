@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claims Officer Dashboard | VICMS</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/staff/staff.css">
+</head>
+<body class="staff-dashboard-page">
+    <div class="staff-dashboard-layout">
+        <aside class="staff-sidebar">
+            <a href="/staff" class="staff-dashboard-brand">
+                <span class="staff-brand-icon">V</span>
+                <span>VICMS<br>CLAIMS</span>
+            </a>
+            <p class="staff-sidebar-label">CLAIMS DEPARTMENT</p>
+            <nav class="staff-sidebar-nav">
+                <a href="/staff/claims-officer/dashboard" class="active"><span>▦</span> Overview</a>
+                <a href="/staff/all-claims.html"><span>▤</span> All Claims</a>
+                <a href="/staff/pending-reviews.html"><span>◷</span> Pending Reviews</a>
+                <a href="/staff/under-investigation.html"><span>🔍</span> Under Investigation</a>
+                <a href="/staff/correction-requests.html"><span>✎</span> Correction Requests</a>
+                <a href="/staff/assessment-review.html"><span>📝</span> Assessment Review</a>
+                <a href="/staff/approved-claims.html"><span>✓</span> Approved Claims</a>
+                <a href="/staff/rejected-claims.html"><span>✕</span> Rejected Claims</a>
+                <a href="/staff/audit-history.html"><span>📜</span> Audit History</a>
+                <a href="/staff/my-profile.html"><span>♙</span> Profile</a>
+            </nav>
+            <div class="staff-sidebar-bottom">
+                <button type="button" id="staffLogoutButton"><span>↪</span> Logout</button>
+            </div>
+        </aside>
+
+        <main class="staff-dashboard-main">
+            <header class="staff-dashboard-topbar">
+                <div>
+                    <p class="staff-dashboard-breadcrumb">Staff Portal / Claims Officer / Overview</p>
+                    <h2>Claims Officer Dashboard</h2>
+                </div>
+                <div class="staff-topbar-right">
+                    <div class="staff-notif-pill" id="claimsNotifPill">Pending review: —</div>
+                    <div class="staff-dashboard-user">
+                        <div class="staff-user-avatar" id="staffAvatar">C</div>
+                        <div>
+                            <strong id="staffName">Claims Officer</strong>
+                            <p>Claims Officer</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="staff-dashboard-content">
+                <div class="staff-welcome-banner">
+                    <div>
+                        <p>CLAIMS ADJUDICATION WORKSPACE</p>
+                        <h1>Welcome, <span id="welcomeStaffName">Officer</span>!</h1>
+                        <p>Triage submissions, request corrections, dispatch field surveyors, and record final decisions using E1 workflow validation.</p>
+                    </div>
+                    <div class="staff-welcome-icon">📋</div>
+                </div>
+
+                <section class="staff-dashboard-section">
+                    <div class="staff-section-heading">
+                        <h2>Claims Workflow Overview</h2>
+                        <p>Live summary across all claim lifecycle queues</p>
+                    </div>
+                    <div class="staff-dashboard-stats">
+                        <article class="staff-stat-card"><div class="staff-stat-icon">▤</div><p>Total Claims</p><h3 id="totalClaims">—</h3></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">◷</div><p>Active Pipeline</p><h3 id="pendingClaims">—</h3></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">🔍</div><p>Under Investigation</p><h3 id="investigationClaims">—</h3></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">✎</div><p>Corrections / Info</p><h3 id="correctionClaims">—</h3></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">✓</div><p>Approved</p><h3 id="approvedClaims">—</h3></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">✕</div><p>Rejected</p><h3 id="rejectedClaims">—</h3></article>
+                    </div>
+                </section>
+
+                <section class="staff-dashboard-section">
+                    <div class="staff-section-heading">
+                        <h2>E1 DAA Fast Claim Lookup (Merge Sort + Binary Search)</h2>
+                        <p>Verify any numeric Claim ID using the E1 DAA algorithm suite</p>
+                    </div>
+                    <div class="table-toolbar">
+                        <input id="daaLookupInput" class="admin-search" type="number" min="1" placeholder="Enter numeric Claim ID (e.g. 50001)">
+                        <button id="daaLookupBtn" class="staff-primary-button" type="button">Run Binary Search</button>
+                    </div>
+                    <p id="daaLookupMessage" class="form-message" role="status"></p>
+                </section>
+
+                <section class="staff-dashboard-section">
+                    <div class="staff-section-heading">
+                        <h2>Queue Shortcuts</h2>
+                        <p>Jump directly to operational claim queues</p>
+                    </div>
+                    <div class="staff-quick-actions">
+                        <a href="/staff/pending-reviews.html" class="staff-action-card">
+                            <span>◷</span>
+                            <h3>Pending Reviews</h3>
+                            <p>Review newly submitted claims and claims awaiting final decision.</p>
+                            <small>Open Queue →</small>
+                        </a>
+                        <a href="/staff/under-investigation.html" class="staff-action-card">
+                            <span>🔍</span>
+                            <h3>Under Investigation</h3>
+                            <p>Track claims dispatched to Surveyors and advance completed assessments.</p>
+                            <small>Open Queue →</small>
+                        </a>
+                        <a href="/staff/correction-requests.html" class="staff-action-card">
+                            <span>✎</span>
+                            <h3>Correction Requests</h3>
+                            <p>Monitor claims awaiting policyholder corrections or additional info.</p>
+                            <small>Open Queue →</small>
+                        </a>
+                    </div>
+                </section>
+
+                <section class="staff-dashboard-section">
+                    <div class="staff-section-heading">
+                        <h2>Recent Claims</h2>
+                        <p>Latest claims with quick workflow actions</p>
+                    </div>
+                    <div class="admin-table-container">
+                        <table class="admin-data-table">
+                            <thead>
+                                <tr>
+                                    <th>Claim</th>
+                                    <th>Policyholder</th>
+                                    <th>Policy #</th>
+                                    <th>Loss Date</th>
+                                    <th>Claimed</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentClaimsBody"><tr><td colspan="7">Loading recent claims...</td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+    <script src="/staff/staff-session.js"></script>
+    <script src="/staff/staff-ui.js"></script>
+    <script src="/staff/claims-common.js"></script>
+    <script src="/staff/claims-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VICMS | Vehicle Insurance Claim Management System</title>
+    <link rel="stylesheet" href="css/vicms-theme.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="landing-body">
+    <header class="site-nav">
+        <div class="site-nav-inner">
+            <a href="/" class="site-brand">
+                <span class="site-brand-mark">V</span>
+                <div>
+                    <strong>VICMS</strong>
+                    <small>Vehicle Insurance Claims</small>
+                </div>
+            </a>
+
+            <nav class="site-links" aria-label="Primary navigation">
+                <a href="#overview">Overview</a>
+                <a href="#workflow">Claim Process</a>
+                <a href="#services">Capabilities</a>
+                <a href="#portals">Portals</a>
+                <a href="#contact">Contact</a>
+            </nav>
+
+            <div class="site-actions">
+                <a href="/customer" class="nav-btn nav-btn-outline">Customer Portal</a>
+                <a href="/staff" class="nav-btn nav-btn-primary">Staff Portal</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero -->
+        <section class="hero-band">
+            <div class="hero-grid">
+                <div class="hero-copy">
+                    <span class="hero-pill">ENTERPRISE CLAIMS OPERATIONS PLATFORM</span>
+                    <h1>Fast, Transparent Vehicle Insurance Claim Management</h1>
+                    <p>
+                        A unified digital claims platform connecting policyholders, claims officers,
+                        field surveyors, finance teams, and administrators in one audited workflow.
+                    </p>
+                    <div class="hero-cta-row">
+                        <a href="/customer" class="cta-primary">Open Customer Portal</a>
+                        <a href="/staff" class="cta-secondary">Access Staff Portal</a>
+                    </div>
+                    <div class="hero-metrics">
+                        <div>
+                            <strong>6-Stage</strong>
+                            <span>Validated Claim Lifecycle</span>
+                        </div>
+                        <div>
+                            <strong>4 Staff Roles</strong>
+                            <span>Role-Based Access Control</span>
+                        </div>
+                        <div>
+                            <strong>100% Audited</strong>
+                            <span>Transactional Ledger &amp; History</span>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="hero-panel" aria-label="Claim lifecycle overview">
+                    <div class="hero-panel-header">
+                        <span class="panel-dot"></span>
+                        <strong>Verified Claim Processing Pipeline</strong>
+                    </div>
+                    <ol class="pipeline-list">
+                        <li>
+                            <span class="pipe-step">01</span>
+                            <div>
+                                <strong>Policyholder Submission</strong>
+                                <p>Verified against active policy coverage and incident dates.</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="pipe-step">02</span>
+                            <div>
+                                <strong>Claims Officer Triage</strong>
+                                <p>Initial review, correction requests, or surveyor dispatch.</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="pipe-step">03</span>
+                            <div>
+                                <strong>Field Surveyor Assessment</strong>
+                                <p>Damage inspection, repair cost estimate, and report reference.</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="pipe-step">04</span>
+                            <div>
+                                <strong>Adjudication &amp; Settlement</strong>
+                                <p>Reserve approval, multi-tranche payouts, and claim closure.</p>
+                            </div>
+                        </li>
+                    </ol>
+                </aside>
+            </div>
+        </section>
+
+        <!-- Introduction -->
+        <section id="overview" class="section-band section-white">
+            <div class="section-shell">
+                <div class="section-head">
+                    <span class="section-kicker">SYSTEM INTRODUCTION</span>
+                    <h2>Built for Accuracy, Accountability, and End-to-End Visibility</h2>
+                    <p>
+                        VICMS coordinates every stage of an automobile insurance claim—from first notice of loss
+                        through inspection, final adjudication, and financial settlement—backed by transactional
+                        database integrity and strict workflow validation.
+                    </p>
+                </div>
+
+                <div class="intro-grid">
+                    <article class="intro-card">
+                        <div class="intro-icon">⚖</div>
+                        <h3>Deterministic Workflow Governance</h3>
+                        <p>Every claim status transition is enforced by graph-based state validation, preventing skipped approvals or unauthorized overrides.</p>
+                    </article>
+                    <article class="intro-card">
+                        <div class="intro-icon">🛡</div>
+                        <h3>Strict Role Segregation</h3>
+                        <p>Dedicated portals for Policyholders, Claims Officers, Surveyors, Finance Officers, and Administrators with scoped JWT authentication.</p>
+                    </article>
+                    <article class="intro-card">
+                        <div class="intro-icon">🔒</div>
+                        <h3>Transactional Financial Controls</h3>
+                        <p>Reserve checks, cumulative payout tracking, and row-level locking protect against overpayment or duplicate disbursements.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Claim Process -->
+        <section id="workflow" class="section-band section-tint">
+            <div class="section-shell">
+                <div class="section-head">
+                    <span class="section-kicker">INSURANCE CLAIM PROCESS</span>
+                    <h2>How Every Claim Moves from Filing to Settlement</h2>
+                    <p>Clear milestones keep policyholders informed and operational teams aligned.</p>
+                </div>
+
+                <div class="process-grid">
+                    <article class="process-card">
+                        <span class="process-num">Step 1</span>
+                        <h3>File Claim</h3>
+                        <p>Policyholder verifies identity, selects an active policy, and submits loss date, state, peril, and claimed amount.</p>
+                    </article>
+                    <article class="process-card">
+                        <span class="process-num">Step 2</span>
+                        <h3>Initial Review</h3>
+                        <p>Claims Officer reviews submission completeness, requests corrections if needed, or forwards for inspection.</p>
+                    </article>
+                    <article class="process-card">
+                        <span class="process-num">Step 3</span>
+                        <h3>Damage Assessment</h3>
+                        <p>Assigned Surveyor inspects vehicle damage, estimates repair cost, and records an official assessment report.</p>
+                    </article>
+                    <article class="process-card">
+                        <span class="process-num">Step 4</span>
+                        <h3>Document Verification</h3>
+                        <p>Claims Officer verifies assessment findings and confirms supporting review details before final review.</p>
+                    </article>
+                    <article class="process-card">
+                        <span class="process-num">Step 5</span>
+                        <h3>Final Decision</h3>
+                        <p>Claims Officer approves eligible claims with reserve allocation or records a formal rejection with remarks.</p>
+                    </article>
+                    <article class="process-card">
+                        <span class="process-num">Step 6</span>
+                        <h3>Payment &amp; Closure</h3>
+                        <p>Finance Officer records verified payments via bank transfer, cheque, or card until the balance is settled and closed.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features & Services -->
+        <section id="services" class="section-band section-white">
+            <div class="section-shell">
+                <div class="section-head">
+                    <span class="section-kicker">FEATURES &amp; SERVICES</span>
+                    <h2>Dedicated Tools for Every Stakeholder</h2>
+                </div>
+
+                <div class="features-grid">
+                    <article class="feature-item">
+                        <span class="feature-badge">Policyholders</span>
+                        <h3>Self-Service Claim &amp; Policy Desk</h3>
+                        <p>Inspect active policies, insured vehicles, claim timelines, assessment summaries, and payment receipts anytime.</p>
+                    </article>
+                    <article class="feature-item">
+                        <span class="feature-badge">Claims Officers</span>
+                        <h3>Adjudication &amp; Triage Workbench</h3>
+                        <p>Search claims, filter by workflow queue, request corrections, dispatch surveyors, and record final decisions.</p>
+                    </article>
+                    <article class="feature-item">
+                        <span class="feature-badge">Surveyors</span>
+                        <h3>Vehicle Inspection &amp; Cost Estimation</h3>
+                        <p>Review vehicle VIN, market value, and policy deductible alongside loss details to file structured damage reports.</p>
+                    </article>
+                    <article class="feature-item">
+                        <span class="feature-badge">Finance</span>
+                        <h3>Reimbursement &amp; Balance Control</h3>
+                        <p>Track reserves, cumulative payouts, and remaining balances with automatic closure when claims are settled in full.</p>
+                    </article>
+                    <article class="feature-item">
+                        <span class="feature-badge">Administration</span>
+                        <h3>Governance &amp; Dataset Analytics</h3>
+                        <p>Manage staff access, inspect policies and audit trails, and explore 8,630 read-only Kaggle auto insurance benchmarks.</p>
+                    </article>
+                    <article class="feature-item">
+                        <span class="feature-badge">Operations</span>
+                        <h3>Live Engine &amp; Audit Telemetry</h3>
+                        <p>Monitor FCFS process scheduling, FIFO resource locks, memory allocation, I/O devices, and full claim audit logs.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Portal Entries -->
+        <section id="portals" class="section-band section-dark">
+            <div class="section-shell">
+                <div class="section-head section-head-light">
+                    <span class="section-kicker">PORTAL ACCESS</span>
+                    <h2>Choose Your Workspace</h2>
+                    <p>Sign in with your verified credentials to continue.</p>
+                </div>
+
+                <div class="portal-cards-grid">
+                    <article class="portal-box">
+                        <div class="portal-box-top">
+                            <span class="portal-box-icon">🚘</span>
+                            <span class="portal-box-tag">CUSTOMER PORTAL</span>
+                        </div>
+                        <h3>Policyholder Workspace</h3>
+                        <p>
+                            Verify using your Policyholder ID and Date of Birth to view policies, vehicles,
+                            submit new claims, respond to correction requests, and track reimbursements.
+                        </p>
+                        <div class="portal-box-links">
+                            <a href="/customer/login" class="cta-primary">Policyholder Verification</a>
+                            <a href="/customer" class="portal-text-link">Explore Customer Portal →</a>
+                        </div>
+                    </article>
+
+                    <article class="portal-box">
+                        <div class="portal-box-top">
+                            <span class="portal-box-icon">🛡</span>
+                            <span class="portal-box-tag">STAFF PORTAL</span>
+                        </div>
+                        <h3>Operations &amp; Staff Workspace</h3>
+                        <p>
+                            Authenticated access for Claims Officers, Field Surveyors, Finance Officers,
+                            and System Administrators using staff username credentials.
+                        </p>
+                        <div class="staff-quick-pills">
+                            <a href="/staff/claims-officer/login">Claims Officer</a>
+                            <a href="/staff/surveyor/login">Surveyor</a>
+                            <a href="/staff/finance/login">Finance Officer</a>
+                            <a href="/staff/admin/login">Administrator</a>
+                        </div>
+                        <div class="portal-box-links">
+                            <a href="/staff" class="cta-teal">Open Staff Portal</a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="contact" class="site-footer">
+        <div class="footer-shell">
+            <div class="footer-brand-col">
+                <div class="footer-logo">
+                    <span>V</span>
+                    <strong>VICMS</strong>
+                </div>
+                <p>Vehicle Insurance Claim Management System — Enterprise operations, transparent claim tracking, and audited financial settlement.</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Portals</h4>
+                <a href="/customer">Customer Portal</a>
+                <a href="/customer/login">Policyholder Verification</a>
+                <a href="/staff">Staff Portal</a>
+            </div>
+
+            <div class="footer-col">
+                <h4>Staff Workspaces</h4>
+                <a href="/staff/claims-officer/login">Claims Officer</a>
+                <a href="/staff/surveyor/login">Surveyor</a>
+                <a href="/staff/finance/login">Finance Officer</a>
+                <a href="/staff/admin/login">Administrator</a>
+            </div>
+
+            <div class="footer-col">
+                <h4>Claims Support Desk</h4>
+                <p>Claims Assistance: Mon–Sat, 09:00–18:00 IST</p>
+                <p>Operations Center: Claims &amp; Settlement Division</p>
+                <p>System Status: Online · Secure JWT &amp; MySQL</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Vehicle Insurance Claim Management System (VICMS)</span>
+            <span>Role-Based Access · Audited Workflow</span>
+        </div>
+    </footer>
+</body>
+</html>

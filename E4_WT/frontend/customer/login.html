@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Policyholder Verification | VICMS Customer Portal</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/customer/customer.css">
+</head>
+<body class="customer-auth-page">
+    <header class="customer-header">
+        <a href="/customer" class="brand" aria-label="VICMS Customer Portal">
+            <span class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 14l1.5-4.5A2 2 0 0 1 8.4 8h7.2a2 2 0 0 1 1.9 1.5L19 14" />
+                    <rect x="3" y="13" width="18" height="5" rx="2" />
+                    <circle cx="7.5" cy="18" r="1.5" />
+                    <circle cx="16.5" cy="18" r="1.5" />
+                </svg>
+            </span>
+            <span>VICMS CUSTOMER</span>
+        </a>
+        <div class="customer-header-actions">
+            <a href="/customer" class="header-login">Back to Customer Portal</a>
+        </div>
+    </header>
+
+    <main class="vicms-auth-stage">
+        <div class="vicms-auth-shell">
+            <aside class="vicms-auth-visual">
+                <div>
+                    <span class="vicms-auth-visual-tag">Customer Portal · Policyholder Verification</span>
+                    <h2>Access your policies, vehicles, and claim status</h2>
+                    <p>Sign in using the Policyholder ID and Date of Birth registered on your insurance policy.</p>
+                </div>
+
+                <ul class="vicms-auth-points">
+                    <li>View active vehicle policies and coverage limits</li>
+                    <li>Submit claims and respond to correction requests</li>
+                    <li>Track survey assessments and verified payouts</li>
+                </ul>
+            </aside>
+
+            <section class="vicms-auth-panel">
+                <div class="vicms-auth-panel-head">
+                    <p class="eyebrow">Policyholder Verification</p>
+                    <h1>Verify &amp; Sign In</h1>
+                    <p>Enter your Policyholder ID and Date of Birth to open your Customer Dashboard.</p>
+                </div>
+
+                <form id="customerLoginForm" novalidate>
+                    <div class="auth-form-group">
+                        <label for="policyholderId">Policyholder ID</label>
+                        <input
+                            type="number"
+                            id="policyholderId"
+                            name="policyholderId"
+                            min="1"
+                            step="1"
+                            placeholder="e.g. 1001"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    <div class="auth-form-group">
+                        <label for="dateOfBirth">Date of Birth</label>
+                        <input
+                            type="date"
+                            id="dateOfBirth"
+                            name="dateOfBirth"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" id="customerLoginButton" class="vicms-auth-submit">
+                        Verify &amp; Open Dashboard <span>→</span>
+                    </button>
+
+                    <p id="customerLoginMessage" class="auth-message" role="alert" aria-live="polite"></p>
+                </form>
+
+                <div class="vicms-auth-footer">
+                    <span>Verification Guide</span>
+                    <a href="/customer/register.html">How customer verification works</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="customer-footer">
+        <span>Vehicle Insurance Claim Management System (VICMS) · Customer Portal</span>
+        <span>Verified Policyholder Access</span>
+    </footer>
+
+    <script src="/customer/customer-login.js"></script>
+</body>
+</html>

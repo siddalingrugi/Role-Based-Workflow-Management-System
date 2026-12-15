@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | VICMS</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/customer/customer.css">
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-layout">
+        <aside class="dashboard-sidebar">
+            <a href="/customer" class="dashboard-brand">
+                <span class="brand-icon">V</span>
+                <span>VICMS<br>CUSTOMER</span>
+            </a>
+            <p class="sidebar-label">CUSTOMER MENU</p>
+            <nav class="sidebar-nav">
+                <a href="/customer/dashboard"><span>▦</span> Dashboard</a>
+                <a href="/customer/profile" class="active"><span>♙</span> My Profile</a>
+                <a href="/customer/policies"><span>📄</span> My Policies</a>
+                <a href="/customer/vehicles"><span>🚘</span> My Vehicles</a>
+                <a href="/customer/claims/new"><span>＋</span> Submit Claim</a>
+                <a href="/customer/claims"><span>▤</span> My Claims</a>
+                <a href="/customer/track"><span>⌕</span> Track Claim</a>
+                <a href="/customer/payments"><span>₹</span> Payment History</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button type="button" id="customerLogoutButton"><span>↪</span> Logout</button>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-breadcrumb">Customer Portal / My Profile</p>
+                    <h2>My Profile</h2>
+                </div>
+                <div class="dashboard-user">
+                    <div class="user-avatar" id="customerAvatar">C</div>
+                    <div>
+                        <strong id="customerName">Customer</strong>
+                        <p>Policyholder</p>
+                    </div>
+                </div>
+            </header>
+
+            <section class="dashboard-content">
+                <div class="claim-form-card">
+                    <div class="dashboard-section-heading">
+                        <h2>Policyholder Record</h2>
+                        <p>Verified personal information stored in the policyholders table.</p>
+                    </div>
+                    <p id="profileMessage" class="claim-message" role="status">Loading profile...</p>
+                    <div class="customer-claim-details">
+                        <div><small>Policyholder ID</small><strong id="profileId">—</strong></div>
+                        <div><small>Full Name</small><strong id="profileFullName">—</strong></div>
+                        <div><small>Date of Birth</small><strong id="profileDob">—</strong></div>
+                        <div><small>State</small><strong id="profileState">—</strong></div>
+                        <div><small>City</small><strong id="profileCity">—</strong></div>
+                        <div><small>ZIP Code</small><strong id="profileZip">—</strong></div>
+                        <div><small>Licensed Since</small><strong id="profileLicensed">—</strong></div>
+                        <div><small>Credit Band</small><strong id="profileCredit">—</strong></div>
+                    </div>
+                    <div class="vicms-alert is-info">
+                        Profile edits and email/password fields are read-only because the current database schema stores verified policyholder attributes only.
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="/customer/customer-common.js"></script>
+    <script src="/customer/my-profile.js"></script>
+</body>
+</html>

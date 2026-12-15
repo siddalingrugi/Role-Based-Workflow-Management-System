@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claim Details | VICMS</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/staff/staff.css">
+</head>
+<body class="staff-dashboard-page">
+    <div class="staff-dashboard-layout">
+        <aside class="staff-sidebar">
+            <a href="/staff" class="staff-dashboard-brand"><span class="staff-brand-icon">V</span><span>VICMS<br>CLAIMS</span></a>
+            <p class="staff-sidebar-label">CLAIMS DEPARTMENT</p>
+            <nav class="staff-sidebar-nav">
+                <a href="/staff/claims-officer/dashboard"><span>▦</span> Overview</a>
+                <a href="/staff/all-claims.html" class="active"><span>▤</span> All Claims</a>
+                <a href="/staff/pending-reviews.html"><span>◷</span> Pending Reviews</a>
+                <a href="/staff/under-investigation.html"><span>🔍</span> Under Investigation</a>
+                <a href="/staff/correction-requests.html"><span>✎</span> Correction Requests</a>
+                <a href="/staff/assessment-review.html"><span>📝</span> Assessment Review</a>
+                <a href="/staff/approved-claims.html"><span>✓</span> Approved Claims</a>
+                <a href="/staff/rejected-claims.html"><span>✕</span> Rejected Claims</a>
+                <a href="/staff/audit-history.html"><span>📜</span> Audit History</a>
+                <a href="/staff/my-profile.html"><span>♙</span> Profile</a>
+            </nav>
+            <div class="staff-sidebar-bottom"><button type="button" id="staffLogoutButton"><span>↪</span> Logout</button></div>
+        </aside>
+
+        <main class="staff-dashboard-main">
+            <header class="staff-dashboard-topbar">
+                <div>
+                    <p class="staff-dashboard-breadcrumb">Staff Portal / Claims Officer / Claim Details</p>
+                    <h2 id="claimDetailHeading">Claim Details</h2>
+                </div>
+                <div class="staff-dashboard-user">
+                    <div class="staff-user-avatar" id="staffAvatar">C</div>
+                    <div><strong id="staffName">Claims Officer</strong><p>Claims Officer</p></div>
+                </div>
+            </header>
+
+            <section class="staff-dashboard-content">
+                <div style="margin-bottom:14px;">
+                    <a href="/staff/all-claims.html" class="staff-secondary-button" style="display:inline-flex;align-items:center;text-decoration:none;">← Back to All Claims</a>
+                </div>
+                <p id="claimDetailMsg" class="form-message" role="status"></p>
+                <div id="claimDetailRoot">
+                    <div class="vicms-loading-box">Loading claim details...</div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="/staff/staff-session.js"></script>
+    <script src="/staff/staff-ui.js"></script>
+    <script src="/staff/claims-common.js"></script>
+    <script src="/staff/claim-details.js"></script>
+</body>
+</html>

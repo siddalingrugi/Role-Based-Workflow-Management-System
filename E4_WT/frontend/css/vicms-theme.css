@@ -1,0 +1,574 @@
+/* ==========================================================================
+   VICMS ENTERPRISE DESIGN SYSTEM
+   Exact Palette:
+   Navy:           #102A43
+   Dark Navy:      #0B1F33
+   Royal Blue:     #2563EB
+   Teal:           #0D9488
+   Light Blue:     #EAF2FA
+   White:          #FFFFFF
+   Text:           #172B4D
+   Secondary Text: #64748B
+   ========================================================================== */
+
+:root {
+    --vicms-navy: #102A43;
+    --vicms-dark-navy: #0B1F33;
+    --vicms-blue: #2563EB;
+    --vicms-blue-hover: #1D4ED8;
+    --vicms-teal: #0D9488;
+    --vicms-teal-hover: #0F766E;
+    --vicms-light-blue: #EAF2FA;
+    --vicms-white: #FFFFFF;
+    --vicms-text: #172B4D;
+    --vicms-muted: #64748B;
+    --vicms-border: #CBD5E1;
+    --vicms-border-soft: #DCE6F2;
+    --vicms-success: #16A34A;
+    --vicms-success-bg: #DCFCE7;
+    --vicms-warning: #D97706;
+    --vicms-warning-bg: #FEF3C7;
+    --vicms-danger: #DC2626;
+    --vicms-danger-bg: #FEE2E2;
+    --vicms-info-bg: #DBEAFE;
+    --vicms-teal-bg: #CCFBF1;
+    --vicms-shadow-sm: 0 2px 10px rgba(11, 31, 51, 0.06);
+    --vicms-shadow-md: 0 12px 30px rgba(11, 31, 51, 0.09);
+    --vicms-shadow-lg: 0 24px 56px rgba(11, 31, 51, 0.18);
+    --vicms-radius-sm: 8px;
+    --vicms-radius-md: 12px;
+    --vicms-radius-lg: 16px;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+}
+
+body {
+    margin: 0;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--vicms-text);
+    background: var(--vicms-light-blue);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+a {
+    color: inherit;
+}
+
+button, input, select, textarea {
+    font-family: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.35);
+    outline-offset: 2px;
+}
+
+/* Status Badges */
+.vicms-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: #E2E8F0;
+    color: var(--vicms-navy);
+}
+
+.vicms-badge.is-submitted,
+.vicms-badge.is-under-review,
+.vicms-badge.is-claims-officer-review {
+    background: var(--vicms-info-bg);
+    color: #1D4ED8;
+}
+
+.vicms-badge.is-assessment-pending,
+.vicms-badge.is-assessed,
+.vicms-badge.is-repair-documents-pending {
+    background: var(--vicms-teal-bg);
+    color: #0F766E;
+}
+
+.vicms-badge.is-correction-requested,
+.vicms-badge.is-additional-information-requested {
+    background: var(--vicms-warning-bg);
+    color: #B45309;
+}
+
+.vicms-badge.is-approved,
+.vicms-badge.is-reimbursement-recorded,
+.vicms-badge.is-active,
+.vicms-badge.is-completed,
+.vicms-badge.is-terminated,
+.vicms-badge.is-terminated-released,
+.vicms-badge.is-terminated-none {
+    background: var(--vicms-success-bg);
+    color: #15803D;
+}
+
+.vicms-badge.is-rejected,
+.vicms-badge.is-inactive,
+.vicms-badge.is-failed,
+.vicms-badge.is-failed-timeout,
+.vicms-badge.is-failed-failed {
+    background: var(--vicms-danger-bg);
+    color: var(--vicms-danger);
+}
+
+.vicms-badge.is-closed {
+    background: #E2E8F0;
+    color: var(--vicms-navy);
+}
+
+/* Workflow Stepper */
+.vicms-stepper {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.vicms-step {
+    padding: 10px 12px;
+    border-radius: var(--vicms-radius-sm);
+    border: 1px solid var(--vicms-border);
+    background: var(--vicms-light-blue);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--vicms-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.vicms-step.is-done {
+    background: var(--vicms-success-bg);
+    border-color: #86EFAC;
+    color: #15803D;
+}
+
+.vicms-step.is-current {
+    background: var(--vicms-info-bg);
+    border-color: #93C5FD;
+    color: #1D4ED8;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14);
+}
+
+.vicms-step.is-rejected {
+    background: var(--vicms-danger-bg);
+    border-color: #FCA5A5;
+    color: var(--vicms-danger);
+}
+
+/* Charts / Distribution Bars */
+.vicms-bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.vicms-bar-row {
+    display: grid;
+    grid-template-columns: minmax(115px, 165px) 1fr auto;
+    align-items: center;
+    gap: 12px;
+    font-size: 12.5px;
+}
+
+.vicms-bar-label {
+    color: var(--vicms-text);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vicms-bar-track {
+    height: 11px;
+    background: var(--vicms-light-blue);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.vicms-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--vicms-blue), var(--vicms-teal));
+    transition: width 0.35s ease;
+}
+
+.vicms-bar-value {
+    color: var(--vicms-navy);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Alert Banners & Empty/Loading States */
+.vicms-alert {
+    padding: 13px 16px;
+    border-radius: var(--vicms-radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    margin: 12px 0;
+}
+
+.vicms-alert.is-info {
+    background: var(--vicms-light-blue);
+    border-color: #93C5FD;
+    color: var(--vicms-navy);
+}
+
+.vicms-alert.is-success {
+    background: var(--vicms-success-bg);
+    border-color: #86EFAC;
+    color: #15803D;
+}
+
+.vicms-alert.is-warning {
+    background: var(--vicms-warning-bg);
+    border-color: #FCD34D;
+    color: #92400E;
+}
+
+.vicms-alert.is-error {
+    background: var(--vicms-danger-bg);
+    border-color: #FCA5A5;
+    color: var(--vicms-danger);
+}
+
+.vicms-empty-box {
+    padding: 36px 20px;
+    text-align: center;
+    border: 1px dashed var(--vicms-border);
+    border-radius: var(--vicms-radius-md);
+    background: var(--vicms-white);
+    color: var(--vicms-muted);
+}
+
+.vicms-empty-box strong {
+    display: block;
+    color: var(--vicms-text);
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+
+.vicms-loading-box {
+    padding: 28px 20px;
+    text-align: center;
+    color: var(--vicms-muted);
+    font-size: 14px;
+}
+
+/* Progress Meter */
+.vicms-meter {
+    width: 100%;
+    height: 12px;
+    background: var(--vicms-light-blue);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0;
+}
+
+.vicms-meter-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--vicms-blue), var(--vicms-teal));
+    transition: width 0.3s ease;
+}
+
+/* Two-Column Branded Authentication Shell */
+.vicms-auth-stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    background:
+        radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(13, 148, 136, 0.14), transparent 36%),
+        var(--vicms-light-blue);
+}
+
+.vicms-auth-shell {
+    width: 100%;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    background: var(--vicms-white);
+    border: 1px solid var(--vicms-border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--vicms-shadow-lg);
+}
+
+.vicms-auth-visual {
+    padding: 42px 38px;
+    color: var(--vicms-white);
+    background: linear-gradient(145deg, var(--vicms-dark-navy) 0%, var(--vicms-navy) 55%, var(--vicms-teal) 140%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+    position: relative;
+}
+
+.vicms-auth-visual-tag {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(13, 148, 136, 0.25);
+    border: 1px solid rgba(94, 234, 212, 0.45);
+    color: #99F6E4;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+}
+
+.vicms-auth-visual h2 {
+    margin: 0 0 12px;
+    font-size: 28px;
+    line-height: 1.2;
+    color: var(--vicms-white);
+}
+
+.vicms-auth-visual p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #E2E8F0;
+}
+
+.vicms-auth-points {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    font-size: 13px;
+    color: #E2E8F0;
+}
+
+.vicms-auth-points li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.vicms-auth-points li::before {
+    content: "✓";
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(13, 148, 136, 0.35);
+    color: #5EEAD4;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.vicms-auth-art {
+    border-radius: 14px;
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.vicms-auth-panel {
+    padding: 42px 38px;
+    background: var(--vicms-white);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.vicms-auth-panel-head {
+    margin-bottom: 24px;
+}
+
+.vicms-auth-panel-head .eyebrow,
+.vicms-auth-panel-head .staff-eyebrow {
+    margin: 0 0 8px;
+    color: var(--vicms-teal);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.vicms-auth-panel-head h1 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    color: var(--vicms-navy);
+}
+
+.vicms-auth-panel-head p:last-child {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--vicms-muted);
+}
+
+.vicms-pw-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.vicms-pw-wrap input {
+    padding-right: 72px !important;
+}
+
+.vicms-pw-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 1px solid var(--vicms-border);
+    background: var(--vicms-light-blue);
+    color: var(--vicms-navy);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    width: auto !important;
+    min-height: 30px !important;
+}
+
+.vicms-pw-toggle:hover {
+    background: #DCE8F5;
+}
+
+.vicms-auth-panel .auth-form-group,
+.vicms-auth-panel .staff-form-group {
+    margin-bottom: 16px;
+}
+
+.vicms-auth-panel label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--vicms-navy);
+}
+
+.vicms-auth-panel input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: var(--vicms-text);
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.vicms-auth-panel input:focus {
+    outline: none;
+    background: var(--vicms-white);
+    border-color: var(--vicms-blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.vicms-auth-panel .auth-message,
+.vicms-auth-panel .staff-auth-message {
+    min-height: 20px;
+    margin: 14px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.vicms-auth-panel .auth-message.error,
+.vicms-auth-panel .staff-auth-message.error {
+    color: var(--vicms-danger);
+}
+
+.vicms-auth-panel .auth-message.success,
+.vicms-auth-panel .staff-auth-message.success {
+    color: var(--vicms-success);
+}
+
+.vicms-auth-footer {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--vicms-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--vicms-muted);
+}
+
+.vicms-auth-footer a {
+    color: var(--vicms-blue);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.vicms-auth-footer a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 820px) {
+    .vicms-auth-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .vicms-auth-visual,
+    .vicms-auth-panel {
+        padding: 28px 22px;
+    }
+}
+
+/* Mobile Drawer Toggle */
+.vicms-mobile-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--vicms-border);
+    border-radius: 10px;
+    background: var(--vicms-white);
+    color: var(--vicms-navy);
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.vicms-sidebar-backdrop {
+    display: none;
+}
+
+@media (max-width: 960px) {
+    .vicms-mobile-toggle {
+        display: inline-flex;
+    }
+
+    .vicms-sidebar-backdrop.is-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(11, 31, 51, 0.52);
+        z-index: 90;
+    }
+}

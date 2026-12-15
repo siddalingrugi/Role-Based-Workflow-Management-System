@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit History | VICMS</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/staff/staff.css">
+</head>
+<body class="staff-dashboard-page">
+    <div class="staff-dashboard-layout">
+        <aside class="staff-sidebar">
+            <a href="/staff" class="staff-dashboard-brand"><span class="staff-brand-icon">V</span><span>VICMS<br>CLAIMS</span></a>
+            <p class="staff-sidebar-label">CLAIMS DEPARTMENT</p>
+            <nav class="staff-sidebar-nav">
+                <a href="/staff/claims-officer/dashboard"><span>▦</span> Overview</a>
+                <a href="/staff/all-claims.html"><span>▤</span> All Claims</a>
+                <a href="/staff/pending-reviews.html"><span>◷</span> Pending Reviews</a>
+                <a href="/staff/under-investigation.html"><span>🔍</span> Under Investigation</a>
+                <a href="/staff/correction-requests.html"><span>✎</span> Correction Requests</a>
+                <a href="/staff/assessment-review.html"><span>📝</span> Assessment Review</a>
+                <a href="/staff/approved-claims.html"><span>✓</span> Approved Claims</a>
+                <a href="/staff/rejected-claims.html"><span>✕</span> Rejected Claims</a>
+                <a href="/staff/audit-history.html" class="active"><span>📜</span> Audit History</a>
+                <a href="/staff/my-profile.html"><span>♙</span> Profile</a>
+            </nav>
+            <div class="staff-sidebar-bottom"><button type="button" id="staffLogoutButton"><span>↪</span> Logout</button></div>
+        </aside>
+
+        <main class="staff-dashboard-main">
+            <header class="staff-dashboard-topbar">
+                <div>
+                    <p class="staff-dashboard-breadcrumb">Staff Portal / Claims Officer / Audit History</p>
+                    <h2>Claim Audit &amp; Activity History</h2>
+                </div>
+                <div class="staff-dashboard-user">
+                    <div class="staff-user-avatar" id="staffAvatar">C</div>
+                    <div><strong id="staffName">Claims Officer</strong><p>Claims Officer</p></div>
+                </div>
+            </header>
+
+            <section class="staff-dashboard-content">
+                <section class="staff-dashboard-section">
+                    <div class="staff-section-heading">
+                        <h2>Audit Trail</h2>
+                        <p>Search all workflow transitions, assessments, and payment entries recorded in <code>audit_history</code>.</p>
+                    </div>
+                    <div class="table-toolbar">
+                        <input type="search" id="auditSearch" class="admin-search" placeholder="Search claim #, ID, staff, action or remarks">
+                        <span id="auditPageInfo" class="table-page-info">Page 1</span>
+                        <div>
+                            <button type="button" id="auditPrevBtn" class="staff-secondary-button">Previous</button>
+                            <button type="button" id="auditNextBtn" class="staff-secondary-button">Next</button>
+                        </div>
+                    </div>
+                    <div class="admin-table-container">
+                        <table class="admin-data-table">
+                            <thead><tr><th>Audit ID</th><th>Claim</th><th>Staff</th><th>Action</th><th>Old</th><th>New</th><th>Remarks</th><th>Timestamp</th><th>Inspect</th></tr></thead>
+                            <tbody id="auditTableBody"><tr><td colspan="9">Loading audit history...</td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+    <script src="/staff/staff-session.js"></script>
+    <script src="/staff/staff-ui.js"></script>
+    <script src="/staff/claims-common.js"></script>
+    <script src="/staff/audit-history.js"></script>
+</body>
+</html>

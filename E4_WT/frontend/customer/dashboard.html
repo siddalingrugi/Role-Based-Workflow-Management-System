@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard | VICMS</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/customer/customer.css">
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-layout">
+        <aside class="dashboard-sidebar">
+            <a href="/customer" class="dashboard-brand">
+                <span class="brand-icon">V</span>
+                <span>VICMS<br>CUSTOMER</span>
+            </a>
+            <p class="sidebar-label">CUSTOMER MENU</p>
+            <nav class="sidebar-nav">
+                <a href="/customer/dashboard" class="active"><span>▦</span> Dashboard</a>
+                <a href="/customer/profile"><span>♙</span> My Profile</a>
+                <a href="/customer/policies"><span>📄</span> My Policies</a>
+                <a href="/customer/vehicles"><span>🚘</span> My Vehicles</a>
+                <a href="/customer/claims/new"><span>＋</span> Submit Claim</a>
+                <a href="/customer/claims"><span>▤</span> My Claims</a>
+                <a href="/customer/track"><span>⌕</span> Track Claim</a>
+                <a href="/customer/payments"><span>₹</span> Payment History</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button type="button" id="customerLogoutButton"><span>↪</span> Logout</button>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-breadcrumb">Customer Portal / Dashboard</p>
+                    <h2>Policyholder Dashboard</h2>
+                </div>
+                <div class="dashboard-user">
+                    <div class="user-avatar" id="customerAvatar">C</div>
+                    <div>
+                        <strong id="customerName">Customer</strong>
+                        <p>Policyholder</p>
+                    </div>
+                </div>
+            </header>
+
+            <section class="dashboard-content">
+                <div class="welcome-banner">
+                    <div>
+                        <p>WELCOME BACK</p>
+                        <h1>Hello, <span id="welcomeName">Customer</span>!</h1>
+                        <p>Manage your policies, insured vehicles, claim filings, and settlement status in one place.</p>
+                    </div>
+                    <div class="welcome-icon">🚘</div>
+                </div>
+
+                <section class="dashboard-section">
+                    <div class="dashboard-section-heading">
+                        <h2>Account &amp; Claim Summary</h2>
+                        <p>Live overview from your verified policyholder records</p>
+                    </div>
+                    <div class="dashboard-stats-6">
+                        <article class="stat-card">
+                            <div class="stat-icon">📄</div>
+                            <p>Total Policies</p>
+                            <h3 id="totalPolicies">—</h3>
+                            <small id="activePoliciesNote">Loading...</small>
+                        </article>
+                        <article class="stat-card">
+                            <div class="stat-icon">🚗</div>
+                            <p>Total Vehicles</p>
+                            <h3 id="totalVehicles">—</h3>
+                            <small>Linked insured vehicles</small>
+                        </article>
+                        <article class="stat-card">
+                            <div class="stat-icon">▤</div>
+                            <p>Total Claims</p>
+                            <h3 id="totalClaims">—</h3>
+                            <small>All filed claims</small>
+                        </article>
+                        <article class="stat-card">
+                            <div class="stat-icon">◷</div>
+                            <p>Pending Claims</p>
+                            <h3 id="pendingClaims">—</h3>
+                            <small>In review or assessment</small>
+                        </article>
+                        <article class="stat-card">
+                            <div class="stat-icon">✓</div>
+                            <p>Approved Claims</p>
+                            <h3 id="approvedClaims">—</h3>
+                            <small>Approved or paying out</small>
+                        </article>
+                        <article class="stat-card">
+                            <div class="stat-icon">🏁</div>
+                            <p>Completed Claims</p>
+                            <h3 id="completedClaims">—</h3>
+                            <small>Settled &amp; closed</small>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="dashboard-section">
+                    <div class="dashboard-section-heading">
+                        <h2>Quick Actions</h2>
+                        <p>Direct access to common policyholder workflows</p>
+                    </div>
+                    <div class="quick-actions">
+                        <article class="quick-action-card">
+                            <span>＋</span>
+                            <h3>Submit New Claim</h3>
+                            <p>File a claim against an active policy within its coverage period.</p>
+                            <a href="/customer/claims/new" class="customer-track-link">Submit Now →</a>
+                        </article>
+                        <article class="quick-action-card">
+                            <span>⌕</span>
+                            <h3>Track Claim Progress</h3>
+                            <p>Inspect real-time workflow stage, assessment details, and action requests.</p>
+                            <a href="/customer/track" class="customer-track-link">Track a Claim →</a>
+                        </article>
+                        <article class="quick-action-card">
+                            <span>₹</span>
+                            <h3>Payment History</h3>
+                            <p>Review recorded reimbursement payouts, dates, and payment methods.</p>
+                            <a href="/customer/payments" class="customer-track-link">View Payments →</a>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="dashboard-section recent-activity">
+                    <div class="dashboard-section-heading">
+                        <h2>Recent Claim Activity</h2>
+                        <p>Your latest claim records and current workflow statuses</p>
+                    </div>
+                    <p id="dashboardStatusMsg" class="claim-message" role="status"></p>
+                    <div id="recentClaims" class="customer-claims-list">
+                        <div class="vicms-loading-box">Loading recent claims...</div>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+    <script src="/customer/customer-common.js"></script>
+    <script src="/customer/customer-dashboard.js"></script>
+</body>
+</html>

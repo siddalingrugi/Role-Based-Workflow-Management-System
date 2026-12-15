@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Claims | VICMS</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/customer/customer.css">
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-layout">
+        <aside class="dashboard-sidebar">
+            <a href="/customer" class="dashboard-brand">
+                <span class="brand-icon">V</span>
+                <span>VICMS<br>CUSTOMER</span>
+            </a>
+            <p class="sidebar-label">CUSTOMER MENU</p>
+            <nav class="sidebar-nav">
+                <a href="/customer/dashboard"><span>▦</span> Dashboard</a>
+                <a href="/customer/profile"><span>♙</span> My Profile</a>
+                <a href="/customer/policies"><span>📄</span> My Policies</a>
+                <a href="/customer/vehicles"><span>🚘</span> My Vehicles</a>
+                <a href="/customer/claims/new"><span>＋</span> Submit Claim</a>
+                <a href="/customer/claims" class="active"><span>▤</span> My Claims</a>
+                <a href="/customer/track"><span>⌕</span> Track Claim</a>
+                <a href="/customer/payments"><span>₹</span> Payment History</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button type="button" id="customerLogoutButton"><span>↪</span> Logout</button>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-breadcrumb">Customer Portal / My Claims</p>
+                    <h2>My Claims</h2>
+                </div>
+                <div class="dashboard-user">
+                    <div class="user-avatar" id="customerAvatar">C</div>
+                    <div>
+                        <strong id="customerName">Customer</strong>
+                        <p>Policyholder</p>
+                    </div>
+                </div>
+            </header>
+
+            <section class="dashboard-content">
+                <div class="dashboard-section-heading" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                    <div>
+                        <h2>Your Insurance Claims</h2>
+                        <p>Search by claim number, peril, or filter by workflow status.</p>
+                    </div>
+                    <a href="/customer/claims/new" class="customer-btn">+ Submit New Claim</a>
+                </div>
+
+                <form id="claimSearchForm" class="customer-toolbar">
+                    <input id="claimSearch" type="search" placeholder="Search claim number, policy number, or peril">
+                    <select id="claimStatusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="SUBMITTED">Submitted</option>
+                        <option value="UNDER_REVIEW">Under Review</option>
+                        <option value="CORRECTION_REQUESTED">Correction Requested</option>
+                        <option value="ASSESSMENT_PENDING">Assessment Pending</option>
+                        <option value="ASSESSED">Assessed</option>
+                        <option value="REPAIR_DOCUMENTS_PENDING">Repair Documents Pending</option>
+                        <option value="ADDITIONAL_INFORMATION_REQUESTED">Additional Info Requested</option>
+                        <option value="CLAIMS_OFFICER_REVIEW">Claims Officer Review</option>
+                        <option value="APPROVED">Approved</option>
+                        <option value="REIMBURSEMENT_RECORDED">Reimbursement Recorded</option>
+                        <option value="REJECTED">Rejected</option>
+                        <option value="CLOSED">Closed</option>
+                    </select>
+                    <select id="claimSortFilter">
+                        <option value="">Default Sort (Newest)</option>
+                        <option value="claim_amount:desc">E1 Merge Sort: Amount High → Low</option>
+                        <option value="claim_amount:asc">E1 Merge Sort: Amount Low → High</option>
+                        <option value="claim_id:desc">E1 Merge Sort: Claim ID High → Low</option>
+                        <option value="claim_id:asc">E1 Merge Sort: Claim ID Low → High</option>
+                    </select>
+                    <button class="customer-btn" type="submit">Search</button>
+                    <button class="customer-btn customer-btn-secondary" id="clearSearch" type="button">Reset</button>
+                </form>
+
+                <p id="claimsMessage" class="claim-message" role="status"></p>
+                <div id="claimsContainer" class="customer-claims-list">
+                    <div class="vicms-loading-box">Loading claims...</div>
+                </div>
+                <div class="customer-pagination" id="claimsPagination" hidden>
+                    <button type="button" class="customer-btn customer-btn-secondary" id="prevClaimsPage">Previous</button>
+                    <span id="claimsPageInfo">Page 1</span>
+                    <button type="button" class="customer-btn customer-btn-secondary" id="nextClaimsPage">Next</button>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="/customer/customer-common.js"></script>
+    <script src="/customer/my-claims.js"></script>
+</body>
+</html>

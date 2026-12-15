@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Review | VICMS</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/staff/staff.css">
+</head>
+<body class="staff-dashboard-page">
+    <div class="staff-dashboard-layout">
+        <aside class="staff-sidebar">
+            <a href="/staff" class="staff-dashboard-brand"><span class="staff-brand-icon">V</span><span>VICMS<br>CLAIMS</span></a>
+            <p class="staff-sidebar-label">CLAIMS DEPARTMENT</p>
+            <nav class="staff-sidebar-nav">
+                <a href="/staff/claims-officer/dashboard"><span>▦</span> Overview</a>
+                <a href="/staff/all-claims.html"><span>▤</span> All Claims</a>
+                <a href="/staff/pending-reviews.html"><span>◷</span> Pending Reviews</a>
+                <a href="/staff/under-investigation.html"><span>🔍</span> Under Investigation</a>
+                <a href="/staff/correction-requests.html"><span>✎</span> Correction Requests</a>
+                <a href="/staff/assessment-review.html" class="active"><span>📝</span> Assessment Review</a>
+                <a href="/staff/approved-claims.html"><span>✓</span> Approved Claims</a>
+                <a href="/staff/rejected-claims.html"><span>✕</span> Rejected Claims</a>
+                <a href="/staff/audit-history.html"><span>📜</span> Audit History</a>
+                <a href="/staff/my-profile.html"><span>♙</span> Profile</a>
+            </nav>
+            <div class="staff-sidebar-bottom"><button type="button" id="staffLogoutButton"><span>↪</span> Logout</button></div>
+        </aside>
+
+        <main class="staff-dashboard-main">
+            <header class="staff-dashboard-topbar">
+                <div>
+                    <p class="staff-dashboard-breadcrumb">Staff Portal / Claims Officer / Assessment Review</p>
+                    <h2>Surveyor Assessment Review</h2>
+                </div>
+                <div class="staff-dashboard-user">
+                    <div class="staff-user-avatar" id="staffAvatar">C</div>
+                    <div><strong id="staffName">Claims Officer</strong><p>Claims Officer</p></div>
+                </div>
+            </header>
+
+            <section class="staff-dashboard-content">
+                <section class="staff-dashboard-section">
+                    <div class="staff-dashboard-stats">
+                        <article class="staff-stat-card"><p>Assessed &amp; Ready for Review</p><h3 id="assessedClaimsCount">0</h3></article>
+                    </div>
+                </section>
+
+                <section class="staff-dashboard-section">
+                    <div class="staff-section-heading">
+                        <h2>Completed Surveyor Assessments</h2>
+                        <p>Review damage descriptions, repair estimates, and surveyor report references before advancing claims to Repair Document Review.</p>
+                    </div>
+                    <div class="table-toolbar">
+                        <input type="search" id="assessmentReviewSearch" class="admin-search" placeholder="Search claim #, customer or policy #">
+                        <select id="assessmentStageFilter" class="admin-search">
+                            <option value="ASSESSED">Ready for Review (ASSESSED)</option>
+                            <option value="ASSESSED,REPAIR_DOCUMENTS_PENDING,CLAIMS_OFFICER_REVIEW">All Post-Assessment Stages</option>
+                        </select>
+                        <button type="button" id="resetAssessmentReviewBtn" class="staff-secondary-button">Reset</button>
+                    </div>
+                    <p id="assessmentReviewResultCount" class="table-page-info">Loading...</p>
+                    <div class="admin-table-container">
+                        <table class="admin-data-table">
+                            <thead>
+                                <tr>
+                                    <th>Claim</th>
+                                    <th>Customer</th>
+                                    <th>Surveyor</th>
+                                    <th>Report Ref</th>
+                                    <th>Repair Estimate</th>
+                                    <th>Claimed</th>
+                                    <th>Damage Summary</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assessmentReviewBody"><tr><td colspan="9">Loading assessment reports...</td></tr></tbody>
+                        </table>
+                    </div>
+                    <div class="table-toolbar" style="justify-content:center;">
+                        <button type="button" id="prevReviewPageBtn" class="staff-secondary-button">Previous</button>
+                        <span id="reviewPageInfoText" class="table-page-info">Page 1 of 1</span>
+                        <button type="button" id="nextReviewPageBtn" class="staff-secondary-button">Next</button>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+    <script src="/staff/staff-session.js"></script>
+    <script src="/staff/staff-ui.js"></script>
+    <script src="/staff/claims-common.js"></script>
+    <script src="/staff/assessment-review.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Vehicles | VICMS</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/customer/customer.css">
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-layout">
+        <aside class="dashboard-sidebar">
+            <a href="/customer" class="dashboard-brand">
+                <span class="brand-icon">V</span>
+                <span>VICMS<br>CUSTOMER</span>
+            </a>
+            <p class="sidebar-label">CUSTOMER MENU</p>
+            <nav class="sidebar-nav">
+                <a href="/customer/dashboard"><span>▦</span> Dashboard</a>
+                <a href="/customer/profile"><span>♙</span> My Profile</a>
+                <a href="/customer/policies"><span>📄</span> My Policies</a>
+                <a href="/customer/vehicles" class="active"><span>🚘</span> My Vehicles</a>
+                <a href="/customer/claims/new"><span>＋</span> Submit Claim</a>
+                <a href="/customer/claims"><span>▤</span> My Claims</a>
+                <a href="/customer/track"><span>⌕</span> Track Claim</a>
+                <a href="/customer/payments"><span>₹</span> Payment History</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button type="button" id="customerLogoutButton"><span>↪</span> Logout</button>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-breadcrumb">Customer Portal / My Vehicles</p>
+                    <h2>My Vehicles</h2>
+                </div>
+                <div class="dashboard-user">
+                    <div class="user-avatar" id="customerAvatar">C</div>
+                    <div>
+                        <strong id="customerName">Customer</strong>
+                        <p>Policyholder</p>
+                    </div>
+                </div>
+            </header>
+
+            <section class="dashboard-content">
+                <div class="dashboard-section-heading">
+                    <h2>Insured Vehicles</h2>
+                    <p>Vehicles linked to your policies in the verified database.</p>
+                </div>
+
+                <div class="customer-toolbar">
+                    <input type="search" id="vehicleSearch" placeholder="Search by make, model, VIN, year or body type">
+                </div>
+
+                <p id="infoMessage" class="claim-message" role="status"></p>
+                <div id="vehiclesContainer" class="customer-claims-list">
+                    <div class="vicms-loading-box">Loading vehicles...</div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="/customer/customer-common.js"></script>
+    <script src="/customer/vehicles.js"></script>
+</body>
+</html>

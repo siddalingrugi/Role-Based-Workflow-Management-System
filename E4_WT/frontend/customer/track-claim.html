@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Claim | VICMS</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/customer/customer.css">
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-layout">
+        <aside class="dashboard-sidebar">
+            <a href="/customer" class="dashboard-brand">
+                <span class="brand-icon">V</span>
+                <span>VICMS<br>CUSTOMER</span>
+            </a>
+            <p class="sidebar-label">CUSTOMER MENU</p>
+            <nav class="sidebar-nav">
+                <a href="/customer/dashboard"><span>▦</span> Dashboard</a>
+                <a href="/customer/profile"><span>♙</span> My Profile</a>
+                <a href="/customer/policies"><span>📄</span> My Policies</a>
+                <a href="/customer/vehicles"><span>🚘</span> My Vehicles</a>
+                <a href="/customer/claims/new"><span>＋</span> Submit Claim</a>
+                <a href="/customer/claims"><span>▤</span> My Claims</a>
+                <a href="/customer/track" class="active"><span>⌕</span> Track Claim</a>
+                <a href="/customer/payments"><span>₹</span> Payment History</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button type="button" id="customerLogoutButton"><span>↪</span> Logout</button>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-breadcrumb">Customer Portal / Track Claim</p>
+                    <h2>Track Insurance Claim</h2>
+                </div>
+                <div class="dashboard-user">
+                    <div class="user-avatar" id="customerAvatar">C</div>
+                    <div>
+                        <strong id="customerName">Customer</strong>
+                        <p>Policyholder</p>
+                    </div>
+                </div>
+            </header>
+
+            <section class="dashboard-content">
+                <div class="claim-form-card">
+                    <div class="dashboard-section-heading">
+                        <h2>Find Your Claim</h2>
+                        <p>Enter your Claim ID or Claim Number to inspect live workflow milestones.</p>
+                    </div>
+
+                    <form id="trackClaimForm" class="customer-toolbar" style="padding:0;border:0;margin-bottom:8px;">
+                        <input type="text" id="claimId" placeholder="Enter Claim ID or e.g. CLM-0000001" required>
+                        <button type="submit" id="trackButton" class="customer-btn">Track Claim</button>
+                    </form>
+
+                    <p id="trackMessage" class="claim-message" role="status"></p>
+                </div>
+
+                <div id="claimDetails" class="customer-claim-card" style="display:none;margin-top:22px;"></div>
+            </section>
+        </main>
+    </div>
+    <script src="/customer/customer-common.js"></script>
+    <script src="/customer/track-claim.js"></script>
+</body>
+</html>

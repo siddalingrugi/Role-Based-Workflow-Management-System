@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claims Officer Profile | VICMS</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/staff/staff.css">
+</head>
+<body class="staff-dashboard-page">
+    <div class="staff-dashboard-layout">
+        <aside class="staff-sidebar">
+            <a href="/staff" class="staff-dashboard-brand"><span class="staff-brand-icon">V</span><span>VICMS<br>CLAIMS</span></a>
+            <p class="staff-sidebar-label">CLAIMS DEPARTMENT</p>
+            <nav class="staff-sidebar-nav">
+                <a href="/staff/claims-officer/dashboard"><span>▦</span> Overview</a>
+                <a href="/staff/all-claims.html"><span>▤</span> All Claims</a>
+                <a href="/staff/pending-reviews.html"><span>◷</span> Pending Reviews</a>
+                <a href="/staff/under-investigation.html"><span>🔍</span> Under Investigation</a>
+                <a href="/staff/correction-requests.html"><span>✎</span> Correction Requests</a>
+                <a href="/staff/assessment-review.html"><span>📝</span> Assessment Review</a>
+                <a href="/staff/approved-claims.html"><span>✓</span> Approved Claims</a>
+                <a href="/staff/rejected-claims.html"><span>✕</span> Rejected Claims</a>
+                <a href="/staff/audit-history.html"><span>📜</span> Audit History</a>
+                <a href="/staff/my-profile.html" class="active"><span>♙</span> Profile</a>
+            </nav>
+            <div class="staff-sidebar-bottom"><button type="button" id="staffLogoutButton"><span>↪</span> Logout</button></div>
+        </aside>
+
+        <main class="staff-dashboard-main">
+            <header class="staff-dashboard-topbar">
+                <div>
+                    <p class="staff-dashboard-breadcrumb">Staff Portal / Claims Officer / Profile</p>
+                    <h2>My Profile</h2>
+                </div>
+                <div class="staff-dashboard-user">
+                    <div class="staff-user-avatar" id="staffAvatar">C</div>
+                    <div><strong id="staffName">Claims Officer</strong><p>Claims Officer</p></div>
+                </div>
+            </header>
+
+            <section class="staff-dashboard-content">
+                <div class="staff-welcome-banner">
+                    <div>
+                        <p>CLAIMS DEPARTMENT</p>
+                        <h1>Claims Officer Profile</h1>
+                        <p>Authenticated staff account details from <code>staff_accounts</code>.</p>
+                    </div>
+                </div>
+
+                <section class="staff-dashboard-section">
+                    <div class="admin-system-info">
+                        <div><span>Staff ID</span><strong id="profileStaffId">—</strong></div>
+                        <div><span>Full Name</span><strong id="profileStaffName">—</strong></div>
+                        <div><span>Username</span><strong id="profileStaffEmail">—</strong></div>
+                        <div><span>Role</span><strong id="profileStaffRole">—</strong></div>
+                        <div><span>Database</span><strong>kaggle_auto_insurance_db</strong></div>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+    <script src="/staff/staff-session.js"></script>
+    <script src="/staff/staff-ui.js"></script>
+    <script src="/staff/my-profile.js"></script>
+</body>
+</html>

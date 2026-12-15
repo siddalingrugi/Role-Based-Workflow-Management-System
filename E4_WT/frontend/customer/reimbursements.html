@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment History | VICMS</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/customer/customer.css">
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-layout">
+        <aside class="dashboard-sidebar">
+            <a href="/customer" class="dashboard-brand">
+                <span class="brand-icon">V</span>
+                <span>VICMS<br>CUSTOMER</span>
+            </a>
+            <p class="sidebar-label">CUSTOMER MENU</p>
+            <nav class="sidebar-nav">
+                <a href="/customer/dashboard"><span>▦</span> Dashboard</a>
+                <a href="/customer/profile"><span>♙</span> My Profile</a>
+                <a href="/customer/policies"><span>📄</span> My Policies</a>
+                <a href="/customer/vehicles"><span>🚘</span> My Vehicles</a>
+                <a href="/customer/claims/new"><span>＋</span> Submit Claim</a>
+                <a href="/customer/claims"><span>▤</span> My Claims</a>
+                <a href="/customer/track"><span>⌕</span> Track Claim</a>
+                <a href="/customer/payments" class="active"><span>₹</span> Payment History</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <button type="button" id="customerLogoutButton"><span>↪</span> Logout</button>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-breadcrumb">Customer Portal / Payment History</p>
+                    <h2>Claim Payment &amp; Reimbursement History</h2>
+                </div>
+                <div class="dashboard-user">
+                    <div class="user-avatar" id="customerAvatar">C</div>
+                    <div>
+                        <strong id="customerName">Customer</strong>
+                        <p>Policyholder</p>
+                    </div>
+                </div>
+            </header>
+
+            <section class="dashboard-content">
+                <div class="dashboard-stats" style="margin-bottom:24px;">
+                    <article class="stat-card">
+                        <div class="stat-icon">▤</div>
+                        <p>Total Payments</p>
+                        <h3 id="totalPaymentsCount">—</h3>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-icon">₹</div>
+                        <p>Total Reimbursed</p>
+                        <h3 id="totalReimbursedAmount">—</h3>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-icon">✓</div>
+                        <p>Claims Settled / Paid</p>
+                        <h3 id="uniquePaidClaims">—</h3>
+                    </article>
+                </div>
+
+                <div class="customer-toolbar">
+                    <input type="search" id="paymentSearch" placeholder="Search by claim number, policy number, or payee">
+                    <select id="paymentMethodFilter">
+                        <option value="">All Methods</option>
+                        <option value="bank_transfer">Bank Transfer</option>
+                        <option value="check">Cheque</option>
+                        <option value="card">Card</option>
+                    </select>
+                </div>
+
+                <p id="paymentMessage" class="claim-message" role="status"></p>
+                <div id="paymentContainer" class="customer-claims-list">
+                    <div class="vicms-loading-box">Loading payment history...</div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="/customer/customer-common.js"></script>
+    <script src="/customer/reimbursements.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+yarn-debug.log*
+*.tmp
+*.temp
+*.bak
+
+# Local backups and generated archives
+*_backup*/
+_backup*/
+*.zip
+
+# Private claim uploads and runtime storage
+E4_WT/storage/claim-documents/*
+!E4_WT/storage/claim-documents/.gitkeep
+
+# Local editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db

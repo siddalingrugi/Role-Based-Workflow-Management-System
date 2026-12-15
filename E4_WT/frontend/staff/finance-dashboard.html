@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Officer Workspace | VICMS</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/staff/staff.css">
+</head>
+<body class="staff-dashboard-page">
+    <div class="staff-dashboard-layout finance-dashboard">
+        <aside class="staff-sidebar finance-sidebar">
+            <a href="/staff" class="staff-sidebar-brand">
+                <div class="staff-brand-logo">V</div>
+                <div><h2>VICMS</h2><span>FINANCE</span></div>
+            </a>
+            <div class="staff-department-label">FINANCE DEPARTMENT</div>
+            <nav class="staff-sidebar-nav" id="financeNavigation">
+                <a class="active" href="#finance-overview" data-section="finance-overview">▦ <span>Finance Overview</span></a>
+                <a href="#approved-claims" data-section="approved-claims">▤ <span>Approved Claims</span></a>
+                <a href="#record-payment" data-section="record-payment">₹ <span>Process Payment</span></a>
+                <a href="#payment-history" data-section="payment-history">◷ <span>Payment History</span></a>
+                <a href="#claim-payment-details" data-section="claim-payment-details">📄 <span>Payment Details</span></a>
+                <a href="#finance-profile" data-section="finance-profile">⚙ <span>Finance Profile</span></a>
+            </nav>
+            <button id="staffLogoutButton" class="staff-sidebar-logout" type="button">↪ Logout</button>
+        </aside>
+
+        <main class="staff-dashboard-main">
+            <header class="staff-dashboard-topbar">
+                <div>
+                    <p class="staff-dashboard-breadcrumb" id="financeBreadcrumb">Staff Portal / Finance Officer / Overview</p>
+                    <h2 id="financePageTitle">Finance Overview</h2>
+                </div>
+                <div class="staff-topbar-right">
+                    <div class="staff-notif-pill" id="financeNotifPill">Awaiting payment: —</div>
+                    <div class="staff-topbar-user">
+                        <div class="staff-user-avatar" id="staffUserAvatar">F</div>
+                        <div>
+                            <strong id="staffUserName">Finance Officer</strong>
+                            <span>Finance Officer</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="staff-dashboard-content">
+                <p id="financeDataMessage" class="form-message error" role="status" aria-live="polite"></p>
+
+                <!-- 1. FINANCE OVERVIEW -->
+                <section class="staff-section-view" id="finance-overview">
+                    <section class="staff-welcome-card finance-welcome-card">
+                        <div>
+                            <span class="staff-welcome-label">FINANCE &amp; SETTLEMENT OPERATIONS</span>
+                            <h1>Welcome, <span id="staffWelcomeName">Finance Officer</span></h1>
+                            <p>Disburse approved claims with transactional balance verification and full payment audit trails.</p>
+                        </div>
+                        <div class="admin-welcome-icon">₹</div>
+                    </section>
+
+                    <div class="staff-stats-grid">
+                        <article class="staff-stat-card"><div class="staff-stat-icon">▤</div><div><p>Eligible Claims</p><h2 id="financeApprovedCount">—</h2><small>Approved or partial payment</small></div></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">⏳</div><div><p>Total Outstanding</p><h2 id="financeTotalOutstanding">—</h2><small>Remaining balance payable</small></div></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">◷</div><div><p>Payment Records</p><h2 id="financePaymentCount">—</h2><small id="financePaidClaims">Across — claims</small></div></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon">₹</div><div><p>Cumulative Paid</p><h2 id="financeTotalPaid">—</h2><small>Recorded in claim_payments</small></div></article>
+                    </div>
+
+                    <div class="staff-charts-grid">
+                        <article class="staff-chart-card">
+                            <h3>Disbursements by Payment Method</h3>
+                            <div id="financeMethodChart"><p class="vicms-loading-box">Loading payment breakdown...</p></div>
+                        </article>
+                        <article class="staff-chart-card">
+                            <h3>Settlement Workflow Rules</h3>
+                            <div class="vicms-alert is-info">
+                                <strong>E1 &amp; E2 Transactional Guarantees</strong><br>
+                                • First payment moves <code>APPROVED → REIMBURSEMENT_RECORDED</code>.<br>
+                                • Overpayments exceeding remaining reserve/claim balance are blocked.<br>
+                                • When cumulative paid meets target balance, claim transitions to <code>CLOSED</code>.<br>
+                                • Note: <code>claim_payments</code> stores completed payments directly; there is no separate pending settlement state.
+                            </div>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- 2. APPROVED CLAIMS -->
+                <section class="staff-section-view" id="approved-claims" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                            <div>
+                                <h2>Approved Claims Awaiting Payment</h2>
+                                <p>Only eligible claims in <code>APPROVED</code> or <code>REIMBURSEMENT_RECORDED</code> with an outstanding balance appear here.</p>
+                            </div>
+                            <button id="financeRefreshButton" class="staff-secondary-button" type="button">↻ Refresh</button>
+                        </div>
+
+                        <div class="table-toolbar">
+                            <input id="financeClaimSearch" class="admin-search" type="search" placeholder="Search claim #, ID, policy # or policyholder">
+                            <select id="financeClaimStatusFilter" class="admin-search">
+                                <option value="">All Eligible Statuses</option>
+                                <option value="APPROVED">APPROVED</option>
+                                <option value="REIMBURSEMENT_RECORDED">REIMBURSEMENT_RECORDED</option>
+                            </select>
+                        </div>
+
+                        <div class="admin-table-container">
+                            <table class="admin-data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Claim</th>
+                                        <th>Policy</th>
+                                        <th>Policyholder</th>
+                                        <th>Claim Amount</th>
+                                        <th>Reserve</th>
+                                        <th>Paid So Far</th>
+                                        <th>Outstanding</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="financeClaimsTable"><tr><td colspan="9">Loading approved claims...</td></tr></tbody>
+                            </table>
+                        </div>
+                        <p id="financeClaimsMessage" class="form-message"></p>
+                    </section>
+                </section>
+
+                <!-- 3. CLAIM PAYMENT PROCESSING -->
+                <section class="staff-section-view" id="record-payment" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <div>
+                                <h2>Record Claim Payment</h2>
+                                <p>Select an eligible approved claim, review its remaining balance, and record a payment transaction.</p>
+                            </div>
+                        </div>
+
+                        <div id="selectedBalanceCard" class="staff-detail-grid" hidden></div>
+
+                        <form id="financePaymentForm" class="admin-create-form finance-payment-form">
+                            <label>Eligible Claim *
+                                <select name="claim_id" id="financeClaimSelect" required>
+                                    <option value="">Select an approved claim</option>
+                                </select>
+                            </label>
+                            <label>Payment Amount (₹) *
+                                <input name="amount" id="financePayAmount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+                            </label>
+                            <label>Payee Category *
+                                <select name="payee" id="financePayee" required>
+                                    <option value="">Select payee</option>
+                                    <option value="policyholder">Policyholder</option>
+                                    <option value="repair_shop">Repair Shop</option>
+                                    <option value="third_party">Third Party</option>
+                                    <option value="medical_provider">Medical Provider</option>
+                                </select>
+                            </label>
+                            <label>Payment Method *
+                                <select name="method" required>
+                                    <option value="">Select method</option>
+                                    <option value="bank_transfer">Bank Transfer</option>
+                                    <option value="check">Cheque</option>
+                                    <option value="card">Card</option>
+                                </select>
+                            </label>
+                            <label>Payment Date *
+                                <input name="paid_on" id="financePaidOn" type="date" required>
+                            </label>
+                            <button class="staff-primary-button" type="submit">Record Payment</button>
+                            <p id="financePaymentMessage" class="form-message" role="status" aria-live="polite"></p>
+                        </form>
+
+                        <div id="financeConfirmationBox" hidden></div>
+                    </section>
+                </section>
+
+                <!-- 4. PAYMENT HISTORY -->
+                <section class="staff-section-view" id="payment-history" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <div>
+                                <h2>Payment History</h2>
+                                <p>Complete ledger of recorded payments in <code>claim_payments</code>.</p>
+                            </div>
+                        </div>
+                        <div class="table-toolbar">
+                            <input id="financePaymentSearch" class="admin-search" type="search" placeholder="Search payment ID, claim #, policyholder or payee">
+                            <select id="financeMethodFilter" class="admin-search">
+                                <option value="">All Methods</option>
+                                <option value="bank_transfer">Bank Transfer</option>
+                                <option value="check">Cheque</option>
+                                <option value="card">Card</option>
+                            </select>
+                            <span id="financeHistoryPageInfo" class="table-page-info"></span>
+                            <div>
+                                <button id="financeHistoryPrev" class="staff-secondary-button" type="button">Previous</button>
+                                <button id="financeHistoryNext" class="staff-secondary-button" type="button">Next</button>
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Payment ID</th>
+                                        <th>Claim #</th>
+                                        <th>Policyholder</th>
+                                        <th>Paid On</th>
+                                        <th>Amount</th>
+                                        <th>Payee</th>
+                                        <th>Method</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="financePaymentsTable"><tr><td colspan="8">Loading payment history...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 5. CLAIM PAYMENT DETAILS -->
+                <section class="staff-section-view" id="claim-payment-details" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <div>
+                                <h2>Claim Payment Details</h2>
+                                <p>Inspect cumulative paid amounts, remaining balance, and payment history for a specific claim.</p>
+                            </div>
+                        </div>
+                        <div class="table-toolbar">
+                            <input id="financeDetailClaimId" class="admin-search" type="number" min="1" placeholder="Enter Claim ID (e.g. 50001)">
+                            <button id="financeLoadDetailBtn" class="staff-primary-button" type="button">Load Payment Details</button>
+                            <button id="financeDaaLookupBtn" class="staff-secondary-button" type="button">E1 Binary Search Verify</button>
+                        </div>
+                        <p id="financeDaaMsg" class="form-message" role="status"></p>
+                        <div id="financeDetailContainer">
+                            <div class="vicms-empty-box">
+                                <strong>No claim selected</strong>
+                                <p>Click "Details" on any approved claim or payment record, or enter a Claim ID above.</p>
+                            </div>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 6. FINANCE PROFILE -->
+                <section class="staff-section-view" id="finance-profile" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading"><div><h2>Finance Officer Profile</h2><p>Authenticated staff account details.</p></div></div>
+                        <div class="admin-system-info">
+                            <div><span>Full Name</span><strong id="financeProfileName">—</strong></div>
+                            <div><span>Username</span><strong id="financeProfileUsername">—</strong></div>
+                            <div><span>Staff ID</span><strong id="financeProfileId">—</strong></div>
+                            <div><span>Role</span><strong>FINANCE_OFFICER</strong></div>
+                            <div><span>Active Database</span><strong>kaggle_auto_insurance_db</strong></div>
+                        </div>
+                    </section>
+                </section>
+            </section>
+        </main>
+    </div>
+    <script src="/staff/staff-session.js"></script>
+    <script src="/staff/staff-ui.js"></script>
+    <script src="/staff/finance-dashboard.js"></script>
+</body>
+</html>

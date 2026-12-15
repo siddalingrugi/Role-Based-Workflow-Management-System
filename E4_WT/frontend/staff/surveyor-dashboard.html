@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surveyor Workspace | VICMS</title>
+    <link rel="stylesheet" href="/css/vicms-theme.css">
+    <link rel="stylesheet" href="/staff/staff.css">
+</head>
+<body class="staff-dashboard-page">
+    <div class="staff-dashboard-layout">
+        <aside class="staff-sidebar">
+            <a href="/staff" class="staff-dashboard-brand">
+                <span class="staff-brand-icon">V</span>
+                <span>VICMS<br>SURVEYOR</span>
+            </a>
+            <p class="staff-sidebar-label">SURVEY DEPARTMENT</p>
+            <nav class="staff-sidebar-nav" id="surveyorNavigation">
+                <a href="#dashboard" class="active" data-section="dashboard"><span>▦</span> Overview</a>
+                <a href="#assignedClaims" data-section="assignedClaims"><span>📋</span> Assigned Claims</a>
+                <a href="#pendingAssessments" data-section="pendingAssessments"><span>◷</span> Pending Assessments</a>
+                <a href="#assessmentHistory" data-section="assessmentHistory"><span>✓</span> Completed Assessments</a>
+                <a href="#assessmentDetails" data-section="assessmentDetails"><span>📄</span> Assessment Details</a>
+                <a href="#submitAssessment" data-section="submitAssessment"><span>✎</span> Submit Assessment</a>
+                <a href="#myProfile" data-section="myProfile"><span>♙</span> Profile</a>
+            </nav>
+            <div class="staff-sidebar-bottom">
+                <button type="button" id="staffLogoutButton"><span>↪</span> Logout</button>
+            </div>
+        </aside>
+
+        <main class="staff-dashboard-main">
+            <header class="staff-dashboard-topbar">
+                <div>
+                    <p class="staff-dashboard-breadcrumb" id="surveyorBreadcrumb">Staff Portal / Surveyor / Overview</p>
+                    <h2 id="pageHeading">Surveyor Overview</h2>
+                </div>
+                <div class="staff-topbar-right">
+                    <div class="staff-notif-pill" id="surveyorNotifPill">Pending inspections: —</div>
+                    <div class="staff-dashboard-user">
+                        <div class="staff-user-avatar" id="staffAvatar">S</div>
+                        <div>
+                            <strong id="staffName">Surveyor</strong>
+                            <p>Surveyor</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="staff-dashboard-content">
+                <!-- 1. OVERVIEW -->
+                <section class="staff-section-view" id="dashboard">
+                    <div class="staff-welcome-banner">
+                        <div>
+                            <p>SURVEY &amp; INSPECTION DEPARTMENT</p>
+                            <h1>Welcome, <span id="welcomeStaffName">Surveyor</span>!</h1>
+                            <p>Inspect assigned vehicle claims, evaluate damage against vehicle valuation, and file assessment reports.</p>
+                        </div>
+                        <div class="staff-welcome-icon">🔍</div>
+                    </div>
+
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <h2>Surveyor Summary</h2>
+                            <p>Live counts from <code>claims</code> and <code>assessments</code></p>
+                        </div>
+                        <div class="staff-dashboard-stats">
+                            <article class="staff-stat-card"><div class="staff-stat-icon">▤</div><p>Investigation Claims</p><h3 id="totalInvestigationClaims">—</h3></article>
+                            <article class="staff-stat-card"><div class="staff-stat-icon">◷</div><p>Pending Assessments</p><h3 id="pendingAssessmentsCount">—</h3></article>
+                            <article class="staff-stat-card"><div class="staff-stat-icon">✓</div><p>Completed By Me</p><h3 id="completedAssessmentsCount">—</h3></article>
+                            <article class="staff-stat-card"><div class="staff-stat-icon">₹</div><p>Total Repair Estimates</p><h3 id="totalRepairEstimate">—</h3></article>
+                        </div>
+                    </section>
+
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <h2>Quick Actions</h2>
+                        </div>
+                        <div class="staff-quick-actions">
+                            <a href="#assignedClaims" data-section="assignedClaims" class="staff-action-card">
+                                <span>📋</span>
+                                <h3>Assigned Claims</h3>
+                                <p>Review claims awaiting inspection in tabular view.</p>
+                                <small>Open Assigned Claims →</small>
+                            </a>
+                            <a href="#pendingAssessments" data-section="pendingAssessments" class="staff-action-card">
+                                <span>◷</span>
+                                <h3>Pending Assessments</h3>
+                                <p>Inspect vehicle details and start an assessment report.</p>
+                                <small>Open Pending Queue →</small>
+                            </a>
+                            <a href="#assessmentHistory" data-section="assessmentHistory" class="staff-action-card">
+                                <span>✓</span>
+                                <h3>Completed Assessments</h3>
+                                <p>Browse previously submitted assessment reports.</p>
+                                <small>View History →</small>
+                            </a>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 2. ASSIGNED CLAIMS TABLE -->
+                <section class="staff-section-view" id="assignedClaims" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <h2>Assigned Claims</h2>
+                            <p>Claims in <code>ASSESSMENT_PENDING</code> awaiting your inspection.</p>
+                        </div>
+                        <div class="table-toolbar">
+                            <input type="search" id="assignedSearch" class="admin-search" placeholder="Search claim #, customer, policy #, make, model or VIN">
+                            <span id="assignedPageInfo" class="table-page-info">Page 1</span>
+                            <div>
+                                <button type="button" id="assignedPrev" class="staff-secondary-button">Previous</button>
+                                <button type="button" id="assignedNext" class="staff-secondary-button">Next</button>
+                            </div>
+                        </div>
+                        <div class="admin-table-container">
+                            <table class="admin-data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Claim #</th>
+                                        <th>Customer</th>
+                                        <th>Policy #</th>
+                                        <th>Vehicle</th>
+                                        <th>Peril</th>
+                                        <th>Loss Date</th>
+                                        <th>Claimed</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="assignedClaimsTable"><tr><td colspan="8">Loading assigned claims...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 3. PENDING ASSESSMENTS -->
+                <section class="staff-section-view" id="pendingAssessments" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <h2>Pending Assessments</h2>
+                            <p>Select a claim to inspect vehicle/policy information or submit an assessment report.</p>
+                        </div>
+                        <div id="pendingClaimsContainer">Loading investigation claims...</div>
+                        <div class="staff-quick-actions surveyor-pagination">
+                            <button type="button" id="previousClaimsPage">Previous</button>
+                            <span id="claimsPageInfo">Page 1</span>
+                            <button type="button" id="nextClaimsPage">Next</button>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 4. COMPLETED ASSESSMENTS -->
+                <section class="staff-section-view" id="assessmentHistory" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <h2>Completed Assessments</h2>
+                            <p>Assessment reports submitted by you.</p>
+                        </div>
+                        <div class="table-toolbar">
+                            <input type="search" id="historySearch" class="admin-search" placeholder="Search claim #, reference, customer or damage description">
+                        </div>
+                        <div id="assessmentHistoryContainer">Loading assessment history...</div>
+                        <div class="staff-quick-actions surveyor-pagination">
+                            <button type="button" id="previousHistoryPage">Previous</button>
+                            <span id="historyPageInfo">Page 1</span>
+                            <button type="button" id="nextHistoryPage">Next</button>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 5. ASSESSMENT DETAILS -->
+                <section class="staff-section-view" id="assessmentDetails" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <h2>Claim &amp; Assessment Details</h2>
+                            <p>Full vehicle, policy, reported loss, and assessment record.</p>
+                        </div>
+                        <div class="table-toolbar">
+                            <input type="number" id="surveyorDetailClaimId" class="admin-search" min="1" placeholder="Enter Claim ID to inspect">
+                            <button type="button" id="surveyorLoadDetailBtn" class="staff-primary-button">Load Details</button>
+                            <button type="button" id="surveyorDaaLookupBtn" class="staff-secondary-button">E1 Binary Search Verify</button>
+                        </div>
+                        <p id="surveyorDaaMsg" class="form-message" role="status"></p>
+                        <div id="surveyorDetailContainer">
+                            <div class="vicms-empty-box">
+                                <strong>No claim selected</strong>
+                                <p>Click "Details" on any assigned claim or completed assessment, or enter a Claim ID above.</p>
+                            </div>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- 6. SUBMIT ASSESSMENT -->
+                <section class="staff-section-view" id="submitAssessment" hidden>
+                    <section class="staff-dashboard-section">
+                        <div class="staff-section-heading">
+                            <h2>Submit Assessment Report</h2>
+                            <p id="selectedClaimInfo">Select an assigned claim from Pending Assessments or enter its Claim ID below.</p>
+                        </div>
+
+                        <div id="submitClaimContext" class="staff-detail-grid" hidden></div>
+
+                        <form id="assessmentForm" class="staff-auth-card" style="max-width:760px;">
+                            <label for="assessmentClaimId">Claim ID *</label>
+                            <input type="number" id="assessmentClaimId" min="1" required placeholder="Select a claim or enter Claim ID">
+
+                            <label for="assessmentDate">Assessment Date *</label>
+                            <input type="date" id="assessmentDate" required>
+
+                            <label for="reportReference">Report Reference</label>
+                            <input type="text" id="reportReference" maxlength="100" placeholder="e.g. SRV-2026-0042">
+
+                            <label for="repairCost">Estimated Repair Cost (₹) *</label>
+                            <input type="number" id="repairCost" min="0" max="9999999999.99" step="0.01" required placeholder="0.00">
+
+                            <label for="damageDescription">Damage Description *</label>
+                            <textarea id="damageDescription" rows="5" placeholder="Describe observed vehicle damage, parts affected, and repair scope..." required></textarea>
+
+                            <div id="assessmentMessage" class="form-message" role="status"></div>
+
+                            <div class="staff-inline-actions">
+                                <button type="submit" id="submitAssessmentButton" class="staff-primary-button">Submit Assessment</button>
+                                <button type="button" id="cancelAssessmentButton" class="staff-secondary-button">Clear Form</button>
+                            </div>
+                        </form>
+                    </section>
+                </section>
+
+                <!-- 7. PROFILE -->
+                <section class="staff-section-view" id="myProfile" hidden>
+                    <div class="staff-welcome-banner">
+                        <div>
+                            <p>SURVEY DEPARTMENT</p>
+                            <h1>Surveyor Profile</h1>
+                            <p>Authenticated Surveyor account details.</p>
+                        </div>
+                    </div>
+                    <section class="staff-dashboard-section">
+                        <div class="admin-system-info">
+                            <div><span>Staff ID</span><strong id="profileStaffId">—</strong></div>
+                            <div><span>Full Name</span><strong id="profileStaffName">—</strong></div>
+                            <div><span>Username</span><strong id="profileStaffUsername">—</strong></div>
+                            <div><span>Role</span><strong id="profileStaffRole">SURVEYOR</strong></div>
+                            <div><span>Account Status</span><strong id="profileAccountStatus">Active</strong></div>
+                            <div><span>Database</span><strong>kaggle_auto_insurance_db</strong></div>
+                        </div>
+                    </section>
+                </section>
+            </section>
+        </main>
+    </div>
+    <script src="/staff/staff-session.js"></script>
+    <script src="/staff/staff-ui.js"></script>
+    <script src="/staff/surveyor-dashboard.js"></script>
+</body>
+</html>
