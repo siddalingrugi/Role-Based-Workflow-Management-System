@@ -56,3 +56,15 @@ The script checks that `DB_NAME` is exactly `kaggle_auto_insurance_db`, refuses 
 - Full live integration testing against the user's local MySQL server must be run on that machine; this packaging environment does not have access to the user's local database credentials/server.
 
 For complete module-by-module architecture, E1/E2/E3/E4 integration details, and API documentation, see [ARCHITECTURE_AND_IMPLEMENTATION.md](./ARCHITECTURE_AND_IMPLEMENTATION.md).
+
+## Student readability review checkpoint — 2026-12-15
+
+- Reviewed the uploaded source for E1, E2, E3 and E4.
+- E1 Merge Sort now uses one shared recursive split-and-merge implementation for both numeric claim IDs and record sorting. The existing exported `mergeSort` function and its `mergeSortRecords` property are preserved for E4 compatibility.
+- Expanded E1 Merge Sort tests to cover record sorting by property, custom key selector, descending order, stable equal-key ordering, numeric-looking strings, and preservation of the original array.
+- Simplified the E3 memory usage calculation to a basic loop for easier reading.
+- Simplified E4 legacy status normalization while preserving its lookup order and exported service interface.
+- Added `STUDENT_CODE_GUIDE.md` with a simple explanation of the four engines and their main code paths.
+- E2 SQL operation files were reviewed and left unchanged because their parameterized queries and optional transaction connections are already direct and changing them without a live test database would add risk.
+- Long E4 route and frontend files were reviewed but not broadly rewritten because they contain many connected request/response and UI behaviours. Their routes, API contracts and authorization checks must remain stable.
+- Verification: all 5 E1 test files passed; all 35 E3 tests passed; E4 DAA service sorting and legacy status-normalization checks passed; all JavaScript files in E1, E2, E3 and E4 passed `node --check`. Database-dependent E2 and full E4 runtime workflows still require testing against a separate safe test database and the user's local environment.

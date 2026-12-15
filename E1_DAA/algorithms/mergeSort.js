@@ -1,42 +1,31 @@
 /*
- * Project: Vehicle Insurance Claim Management System
- * Engine: E1 - DAA
- * Algorithm: Merge Sort
- *
- * Purpose:
- * Sort claim IDs and application records stably using divide-and-conquer Merge Sort.
- *
- * Time Complexity: Best O(n log n), Average O(n log n), Worst O(n log n)
- * Space Complexity: O(n)
+ * Merge Sort is used to sort claim IDs and application records.
+ * It creates a new array, so the original data is not changed.
+ * Time: O(n log n)    Extra space: O(n)
  */
 
-function mergeSort(claimIds) {
-    if (!Array.isArray(claimIds)) {
-        throw new TypeError("Claim IDs must be provided as an array.");
+// This is the main Merge Sort logic used by both sorting functions.
+function mergeSortItems(items, compare) {
+    if (items.length <= 1) {
+        return [...items];
     }
 
-    if (!claimIds.every((id) => Number.isFinite(id))) {
-        throw new TypeError("All claim IDs must be finite numbers.");
-    }
+    const middle = Math.floor(items.length / 2);
+    const left = mergeSortItems(items.slice(0, middle), compare);
+    const right = mergeSortItems(items.slice(middle), compare);
 
-    if (claimIds.length <= 1) {
-        return [...claimIds];
-    }
-
-    const mid = Math.floor(claimIds.length / 2);
-    const left = mergeSort(claimIds.slice(0, mid));
-    const right = mergeSort(claimIds.slice(mid));
-
-    return mergeNumbers(left, right);
+    return merge(left, right, compare);
 }
 
-function mergeNumbers(left, right) {
+// Combine two already sorted arrays into one sorted array.
+function merge(left, right, compare) {
     const result = [];
     let i = 0;
     let j = 0;
 
     while (i < left.length && j < right.length) {
-        if (left[i] <= right[j]) {
+        // Taking from the left first keeps the sort stable.
+        if (compare(left[i], right[j]) <= 0) {
             result.push(left[i]);
             i++;
         } else {
@@ -48,63 +37,61 @@ function mergeNumbers(left, right) {
     return result.concat(left.slice(i), right.slice(j));
 }
 
-function defaultCompareValues(a, b) {
+// Sort numeric claim IDs in ascending order.
+function mergeSort(claimIds) {
+    if (!Array.isArray(claimIds)) {
+        throw new TypeError("Claim IDs must be provided as an array.");
+    }
+
+    if (!claimIds.every(Number.isFinite)) {
+        throw new TypeError("All claim IDs must be finite numbers.");
+    }
+
+    return mergeSortItems(claimIds, (a, b) => a - b);
+}
+
+// Compare values used as keys in application records.
+function compareValues(a, b) {
     if (a === b) return 0;
     if (a === null || a === undefined) return -1;
     if (b === null || b === undefined) return 1;
 
-    const numA = typeof a === "number" ? a : (typeof a === "string" && a.trim() !== "" && Number.isFinite(Number(a)) ? Number(a) : NaN);
-    const numB = typeof b === "number" ? b : (typeof b === "string" && b.trim() !== "" && Number.isFinite(Number(b)) ? Number(b) : NaN);
+    const numberA = typeof a === "number"
+        ? a
+        : (typeof a === "string" && a.trim() !== "" ? Number(a) : NaN);
+    const numberB = typeof b === "number"
+        ? b
+        : (typeof b === "string" && b.trim() !== "" ? Number(b) : NaN);
 
-    if (Number.isFinite(numA) && Number.isFinite(numB)) {
-        return numA < numB ? -1 : (numA > numB ? 1 : 0);
+    if (Number.isFinite(numberA) && Number.isFinite(numberB)) {
+        return numberA - numberB;
     }
 
-    const strA = String(a).toLowerCase();
-    const strB = String(b).toLowerCase();
-    return strA < strB ? -1 : (strA > strB ? 1 : 0);
+    const textA = String(a).toLowerCase();
+    const textB = String(b).toLowerCase();
+
+    if (textA < textB) return -1;
+    if (textA > textB) return 1;
+    return 0;
 }
 
+// Sort records by a property name or by a custom key function.
 function mergeSortRecords(records, keySelector = (item) => item, direction = "asc") {
     if (!Array.isArray(records)) {
         throw new TypeError("Records must be provided as an array.");
     }
 
-    if (records.length <= 1) {
-        return [...records];
-    }
-
-    const dir = String(direction || "asc").toLowerCase() === "desc" ? -1 : 1;
-    const selector = typeof keySelector === "function"
+    const order = String(direction || "asc").toLowerCase() === "desc" ? -1 : 1;
+    const getKey = typeof keySelector === "function"
         ? keySelector
-        : (item) => (item ? item[keySelector] : undefined);
+        : (record) => (record ? record[keySelector] : undefined);
 
-    const compare = (leftItem, rightItem) =>
-        defaultCompareValues(selector(leftItem), selector(rightItem)) * dir;
+    const compareRecords = (a, b) =>
+        compareValues(getKey(a), getKey(b)) * order;
 
-    const sortSlice = (arr) => {
-        if (arr.length <= 1) return [...arr];
-        const mid = Math.floor(arr.length / 2);
-        const left = sortSlice(arr.slice(0, mid));
-        const right = sortSlice(arr.slice(mid));
-        const merged = [];
-        let i = 0;
-        let j = 0;
-
-        while (i < left.length && j < right.length) {
-            if (compare(left[i], right[j]) <= 0) {
-                merged.push(left[i]);
-                i++;
-            } else {
-                merged.push(right[j]);
-                j++;
-            }
-        }
-        return merged.concat(left.slice(i), right.slice(j));
-    };
-
-    return sortSlice(records);
+    return mergeSortItems(records, compareRecords);
 }
 
+// Keep the existing export format because E4 imports this property.
 mergeSort.mergeSortRecords = mergeSortRecords;
 module.exports = mergeSort;

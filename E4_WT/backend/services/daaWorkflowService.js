@@ -34,14 +34,16 @@ const LEGACY_STATUS_MAP = Object.freeze({
 
 function normalizeStatusValue(value) {
     if (!value) return null;
+
     const raw = String(value).trim();
-    if (CLAIM_STATUS[raw]) return CLAIM_STATUS[raw];
-    if (LEGACY_STATUS_MAP[raw]) return LEGACY_STATUS_MAP[raw];
-    const lower = raw.toLowerCase();
-    if (LEGACY_STATUS_MAP[lower]) return LEGACY_STATUS_MAP[lower];
     const upper = raw.toUpperCase();
-    if (CLAIM_STATUS[upper]) return CLAIM_STATUS[upper];
-    return raw;
+    const lower = raw.toLowerCase();
+
+    return CLAIM_STATUS[raw] ||
+        LEGACY_STATUS_MAP[raw] ||
+        LEGACY_STATUS_MAP[lower] ||
+        CLAIM_STATUS[upper] ||
+        raw;
 }
 
 function resolveClaimWorkflowStatus(claimRow, latestAuditValue = null) {
