@@ -26,9 +26,69 @@ Follow README.md first. Use the live installation for authorized read-only check
 
 ## Scope and safe alternatives
 
-- Assigned Claims and Pending Assessments use the shared inspection queue. Completed reports are scoped to the submitting surveyor. Use existing case references for team allocation. No individual assignment or editing of completed reports was added.
-- Persistent uploads are disabled. The existing schema lacks a document table. Keep files in an approved restricted document system and use the existing report reference for linkage. Do not put files under the public web folder.
-- Claim audit rows require a claim and a staff member. Use a separate restricted operations log for account or customer events that do not satisfy those requirements. No artificial claim IDs were introduced.
-- E3 FIFO ordering is local to a single Node process. Use one instance when strict FIFO is required. MySQL transactions, row locks and named locks protect their existing write paths. Global ordering across processes has not been proven.
-- E1 sorting, lookup and workflow logic remain in place. Some lists sort only the returned page. Verify the displayed scope before using results as a global ranking.
-- Finance records completed disbursements. It does not initiate transfers through a bank.
+
+
+## Scope and safe alternatives
+
+- Assigned Claims and Pending Assessments use the shared inspection queue. Completed reports are scoped to the submitting surveyor. No individual assignment or editing of completed reports was added.
+- Persistent claim document uploads are unavailable because the existing database has no `CLAIM_DOCUMENTS` table. Do not place uploaded files under the public web folder.
+- `audit_history.claim_id` and `audit_history.staff_id` are required foreign-key fields. Staff actions associated with valid claims can be logged. Customer-initiated actions and staff account actions without a valid claim association cannot be represented correctly in this table.
+- E3 FIFO ordering is local to a single Node.js process. MySQL transactions, row locks and named locks protect existing write paths, but global FIFO ordering across multiple processes has not been proven.
+- E1 sorting, lookup and workflow logic remain in place. Some lists sort only the returned page, not the complete database result.
+- Finance records completed payment entries. It does not initiate bank transfers.
+- No database schema, SQL scripts or existing records are changed by this implementation.
+
+## Start the application
+
+1. Configure the local environment using `E2_DBMS/.env.example` as a reference.
+2. Confirm that `DB_NAME=kaggle_auto_insurance_db`.
+3. Open a terminal in `E4_WT`.
+4. Install dependencies if required using `npm install`.
+5. Start the application using `npm start`.
+6. Open `http://localhost:3000/`.
+
+**Existing staff accounts:** The four verified staff accounts are already present. Do not run the Admin bootstrap script or recreate/reset these accounts.
+
+## Implemented areas
+
+- Responsive staff portal with navy, blue and teal styling.
+- Customer and staff authentication with role-based access.
+- Admin overview, staff management, policyholder listing, claims listing and audit history.
+- Finance overview, approved-claim listing, payment recording and payment history.
+- Transactional payment recording with claim workflow validation and outstanding-balance handling.
+- E1 sorting, searching, binary search, Merge Sort and Quick Sort integration.
+- E3 process management, scheduling, memory management and FIFO lock coordination.
+- Kaggle CSV analytics using read-only access.
+
+## Database safety and known limitations
+
+- No database schema changes are included.
+- No SQL schema or seed scripts are run automatically.
+- Existing database records must be preserved.
+- `claim_payments` stores completed payment records. Multiple payment entries can be recorded against an approved claim. The workflow moves to `CLOSED` when the applicable payment balance is settled.
+- The verified database currently has no claims with `APPROVED` workflow status. The Finance approved-claims list can therefore be empty until a claim reaches that status.
+- Persistent claim document uploads are not implemented because the database has no document table.
+- Customer audit logging is constrained by the required claim and staff foreign keys in `audit_history`.
+- Strict FIFO locking across multiple Node.js processes has not been verified.
+
+## Verification checkpoint — 19 December 2026
+
+- E1: JavaScript syntax checks passed; six standalone tests passed, including Quick Sort.
+- E2: JavaScript syntax checks passed. Read-only local MySQL verification confirmed the database connection, eight required tables and four existing staff accounts. Write-based database tests were not executed.
+- E3: JavaScript syntax checks passed; all 35 tests passed, including eight LockManager tests.
+- E4: JavaScript syntax checks passed; portal regression tests and isolated audit tests passed, including 64 HTTP checks.
+- Read-only MySQL connectivity and table checks passed.
+- The user manually verified the customer and staff portals.
+- Admin Quick Sort API was verified using an authenticated GET request and returned 25 records in descending claim-amount order.
+- No database writes were made during these verification steps.
+
+For detailed module architecture, engine integration and API documentation, see [ARCHITECTURE_AND_IMPLEMENTATION.md](./ARCHITECTURE_AND_IMPLEMENTATION.md).
+
+## Student readability review checkpoint
+
+- E1 algorithms and tests were reviewed and updated, including Merge Sort and Quick Sort.
+- E3 memory calculation and related code were simplified for readability.
+- E4 legacy status normalization was simplified while preserving its service interface.
+- `STUDENT_CODE_GUIDE.md` documents the four engines and their main code paths.
+- E2 SQL operations were preserved to avoid unnecessary database-related changes.
+- Existing routes, API contracts and authorization checks were preserved.

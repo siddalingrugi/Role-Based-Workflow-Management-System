@@ -73,9 +73,10 @@ This guide explains the main code paths in simple terms. Read the relevant sourc
 - Do not run database tests or scripts that insert, update or delete records against the protected project database without explicit approval.
 
 ### 4. Important schema limitation
-- The current code contains audit-history operations that refer to `customer_id` and optional claim/staff values.
-- The verified Kaggle database schema has required audit-history fields that do not match every one of those assumptions.
-- Do not change the database schema to make the code fit. Treat audit-history integration as a known limitation until it is resolved using the actual schema and explicit approval.
+- The `audit_history` table requires both `claim_id` and `staff_id`. These fields have foreign-key constraints and cannot be omitted.
+- Staff actions associated with valid claims can be recorded through the existing audit operations.
+- Customer-initiated actions cannot always be recorded because they do not have a valid staff and claim association for the required audit fields.
+- Do not change the database schema or existing records to work around this limitation.
 
 ## E3 - Operating System Concepts
 
@@ -147,5 +148,3 @@ for /r E2_DBMS %f in (*.js) do @node --check "%f"
 for /r E3_OS %f in (*.js) do @node --check "%f"
 for /r E4_WT %f in (*.js) do @node --check "%f"
 ```
-
-Syntax checks do not prove that database queries or complete website workflows work. Those require the correct local environment and a safe test database.
