@@ -13,6 +13,8 @@ const {
     getComplexity,
     getAllComplexities
 } = require("../../../E1_DAA/algorithms/complexityAnalysis");
+const quickSort = require("../../../E1_DAA/algorithms/quickSort");
+const { quickSortRecords } = quickSort;
 
 const workflowGraph = new DirectedGraph();
 Object.values(CLAIM_STATUS).forEach((status) => workflowGraph.addVertex(status));
@@ -34,14 +36,16 @@ const LEGACY_STATUS_MAP = Object.freeze({
 
 function normalizeStatusValue(value) {
     if (!value) return null;
+
     const raw = String(value).trim();
-    if (CLAIM_STATUS[raw]) return CLAIM_STATUS[raw];
-    if (LEGACY_STATUS_MAP[raw]) return LEGACY_STATUS_MAP[raw];
-    const lower = raw.toLowerCase();
-    if (LEGACY_STATUS_MAP[lower]) return LEGACY_STATUS_MAP[lower];
     const upper = raw.toUpperCase();
-    if (CLAIM_STATUS[upper]) return CLAIM_STATUS[upper];
-    return raw;
+    const lower = raw.toLowerCase();
+
+    return CLAIM_STATUS[raw] ||
+        LEGACY_STATUS_MAP[raw] ||
+        LEGACY_STATUS_MAP[lower] ||
+        CLAIM_STATUS[upper] ||
+        raw;
 }
 
 function resolveClaimWorkflowStatus(claimRow, latestAuditValue = null) {
@@ -116,6 +120,10 @@ function sortRecordsWithE1(records, keySelector, direction = "asc") {
     return mergeSortRecords(records, keySelector, direction);
 }
 
+function sortRecordsWithQuickSortE1(records, keySelector, direction = "asc") {
+    return quickSortRecords(records, keySelector, direction);
+}
+
 module.exports = {
     CLAIM_STATUS,
     ALLOWED_TRANSITIONS,
@@ -128,5 +136,6 @@ module.exports = {
     getReachableStages,
     getWorkflowGraphSummary,
     sortAndSearchClaimId,
-    sortRecordsWithE1
+    sortRecordsWithE1,
+    sortRecordsWithQuickSortE1
 };

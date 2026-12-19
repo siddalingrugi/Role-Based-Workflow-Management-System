@@ -15,7 +15,7 @@ function renderPayments(payments) {
             "No payment records found",
             "Reimbursements recorded by Finance will appear here."
         );
-        app.message(message, "0 payment record(s) found.");
+        app.message(message, "");
         return;
     }
 
@@ -25,12 +25,12 @@ function renderPayments(payments) {
 
         const heading = document.createElement("div");
         heading.className = "customer-claim-heading";
-        const title = document.createElement("h3");
+        const title = document.createElement("h2");
         title.textContent = `Payment #${payment.payment_id} · ${payment.claim_number}`;
         const badge = document.createElement("span");
         badge.className = "vicms-badge is-approved";
         badge.textContent = String(payment.method || "payment").replaceAll("_", " ");
-        heading.append(title, badge);
+        heading.append(app.icon("receipt-text"), title, badge);
 
         const grid = document.createElement("div");
         grid.className = "customer-claim-details";
@@ -46,14 +46,14 @@ function renderPayments(payments) {
         const link = document.createElement("a");
         link.className = "customer-btn customer-btn-secondary";
         link.href = `/customer/claims/${encodeURIComponent(payment.claim_id)}`;
-        link.textContent = "View Claim Details";
+        link.textContent = "View claim details";
         actions.appendChild(link);
 
         card.append(heading, grid, actions);
         container.appendChild(card);
     });
 
-    app.message(message, `${payments.length} payment record(s) found.`, "success");
+    app.message(message, `${payments.length} ${payments.length === 1 ? "payment" : "payments"}`);
 }
 
 function applyFilters() {

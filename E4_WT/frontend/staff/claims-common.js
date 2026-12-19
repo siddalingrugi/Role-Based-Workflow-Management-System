@@ -25,10 +25,10 @@
         return data;
     }
 
-    async function runTransition(claimId, endpoint, body = null) {
+    async function runTransition(claimId, endpoint, body = {}) {
         return api(`/api/staff/claims/${encodeURIComponent(claimId)}/${endpoint}`, {
             method: "POST",
-            body: body ? JSON.stringify(body) : undefined
+            body: JSON.stringify(body)
         });
     }
 
@@ -54,7 +54,7 @@
                 try {
                     await handler();
                 } catch (err) {
-                    window.alert(err.message);
+                    await ui.notice(err.message);
                     btn.disabled = false;
                 }
             });
@@ -67,24 +67,24 @@
                 await onUpdated();
             });
             addBtn("Send to Surveyor", "is-primary", async () => {
-                if (!window.confirm(`Forward claim #${claim.claim_id} to Surveyor for assessment?`)) return;
+                if (!await ui.confirm(`Forward claim #${claim.claim_id} to Surveyor for assessment?`)) return;
                 await runTransition(claim.claim_id, "start-investigation");
                 await onUpdated();
             });
             addBtn("Request Correction", "is-warn", async () => {
-                const remarks = window.prompt("Enter correction remarks for the policyholder:");
+                const remarks = await ui.prompt("Enter correction remarks for the policyholder:");
                 if (!remarks || !remarks.trim()) return;
                 await runTransition(claim.claim_id, "request-correction", { remarks: remarks.trim() });
                 await onUpdated();
             });
         } else if (status === "UNDER_REVIEW") {
             addBtn("Send to Surveyor", "is-primary", async () => {
-                if (!window.confirm(`Forward claim #${claim.claim_id} to Surveyor?`)) return;
+                if (!await ui.confirm(`Forward claim #${claim.claim_id} to Surveyor?`)) return;
                 await runTransition(claim.claim_id, "start-investigation");
                 await onUpdated();
             });
             addBtn("Request Correction", "is-warn", async () => {
-                const remarks = window.prompt("Enter correction remarks for the policyholder:");
+                const remarks = await ui.prompt("Enter correction remarks for the policyholder:");
                 if (!remarks || !remarks.trim()) return;
                 await runTransition(claim.claim_id, "request-correction", { remarks: remarks.trim() });
                 await onUpdated();
@@ -104,7 +104,7 @@
                 await onUpdated();
             });
             addBtn("Request Info", "is-warn", async () => {
-                const remarks = window.prompt("Specify additional information required:");
+                const remarks = await ui.prompt("Specify additional information required:");
                 if (!remarks || !remarks.trim()) return;
                 await runTransition(claim.claim_id, "request-additional-info", { remarks: remarks.trim() });
                 await onUpdated();
@@ -112,7 +112,7 @@
         } else if (status === "CLAIMS_OFFICER_REVIEW") {
             addBtn("Approve", "is-primary", async () => {
                 const defaultReserve = claim.estimated_repair_cost || claim.claimed_amount || "";
-                const reserveInput = window.prompt(
+                const reserveInput = await ui.prompt(
                     `Approve claim #${claim.claim_id}. Optional Reserve Amount (leave blank for ${defaultReserve}):`,
                     defaultReserve ? String(defaultReserve) : ""
                 );
@@ -126,7 +126,7 @@
                 await onUpdated();
             });
             addBtn("Reject", "is-danger", async () => {
-                const remarks = window.prompt("Enter mandatory rejection remarks:");
+                const remarks = await ui.prompt("Enter mandatory rejection remarks:");
                 if (!remarks || !remarks.trim()) return;
                 await runTransition(claim.claim_id, "decision", {
                     next_status: "REJECTED",
@@ -136,7 +136,7 @@
             });
         } else if (status === "REJECTED") {
             addBtn("Close Claim", "is-danger", async () => {
-                if (!window.confirm(`Close rejected claim #${claim.claim_id}?`)) return;
+                if (!await ui.confirm(`Close rejected claim #${claim.claim_id}?`)) return;
                 await runTransition(claim.claim_id, "close", { remarks: "Rejected claim closed." });
                 await onUpdated();
             });

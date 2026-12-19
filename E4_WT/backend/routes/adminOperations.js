@@ -7,6 +7,7 @@ const {
     getWorkflowGraphSummary,
     sortAndSearchClaimId,
     sortRecordsWithE1,
+    sortRecordsWithQuickSortE1,
     normalizeStatusValue,
     getAllowedNextStatuses,
     getReachableStages
@@ -47,13 +48,13 @@ router.get("/overview", ...ADMIN, async (req, res) => {
 
         const [staff] = await query.query(
             `SELECT staff_id, full_name, username, staff_role, account_status, created_at
-             FROM staff_accounts ORDER BY staff_id DESC LIMIT 200`
+             FROM staff_accounts ORDER BY staff_id DESC`
         );
         const [claimStatuses] = await query.query(
             `SELECT status, COUNT(*) AS total FROM claims GROUP BY status ORDER BY total DESC`
         );
         const [workflowStatuses] = await query.query(
-            `SELECT ${currentWorkflowSql} AS status, COUNT(*) AS total FROM claims c GROUP BY status ORDER BY total DESC`
+            `SELECT ${currentWorkflowSql} AS status, COUNT(*) AS total FROM claims c GROUP BY 1 ORDER BY total DESC`
         );
         const [[claimBreakdown]] = await query.query(
             `SELECT
@@ -366,20 +367,38 @@ router.get("/claims", ...ADMIN, async (req, res) => {
         );
         const sortBy = String(req.query.sortBy || "").trim();
         const sortDir = String(req.query.sortDir || "desc").trim().toLowerCase();
+        const sortAlgorithm = String(req.query.sortAlgorithm || "merge")
+            .trim()
+            .toLowerCase();
+
+        if (!["merge", "quick"].includes(sortAlgorithm)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid sorting algorithm."
+            });
+        }
+
         const allowedSorts = {
             claim_id: (r) => Number(r.claim_id),
             claim_amount: (r) => Number(r.claim_amount || 0),
             paid_total: (r) => Number(r.paid_total || 0),
             reported_on: (r) => String(r.reported_on || "")
         };
+
+        const sortFunction = sortAlgorithm === "quick"
+            ? sortRecordsWithQuickSortE1
+            : sortRecordsWithE1;
+
         const orderedClaims = allowedSorts[sortBy]
-            ? sortRecordsWithE1(claims, allowedSorts[sortBy], sortDir)
+            ? sortFunction(claims, allowedSorts[sortBy], sortDir)
             : claims;
 
         res.json({
             success: true,
             claims: orderedClaims,
-            sortedBy: allowedSorts[sortBy] ? `E1_MERGE_SORT:${sortBy}:${sortDir}` : "DB_DEFAULT",
+            sortedBy: allowedSorts[sortBy]
+                ? `E1_${sortAlgorithm.toUpperCase()}_SORT:${sortBy}:${sortDir}`
+                : "DB_DEFAULT",
             total: Number(count.total),
             page,
             limit,
@@ -705,29 +724,33 @@ router.patch("/staff/:staffId/status", ...ADMIN, async (req, res) => {
         if (staffId === currentStaffId && accountStatus === "inactive") {
             return res.status(400).json({ success: false, message: "You cannot deactivate your own account." });
         }
-        const [existingRows] = await query.execute(
-            "SELECT staff_id, staff_role, account_status FROM staff_accounts WHERE staff_id = ?",
-            [staffId]
-        );
-        if (!existingRows.length) {
-            return res.status(404).json({ success: false, message: "Staff account not found." });
-        }
-        if (
-            existingRows[0].staff_role === "ADMIN" &&
-            accountStatus === "inactive" &&
-            existingRows[0].account_status === "active"
-        ) {
-            const [[activeAdmins]] = await query.query(
-                "SELECT COUNT(*) AS total FROM staff_accounts WHERE staff_role = 'ADMIN' AND account_status = 'active'"
+        // Serialize status changes so two admins cannot deactivate each other concurrently.
+        const connection = await query.getConnection();
+        try {
+            await connection.beginTransaction();
+            const [admins] = await connection.query(
+                "SELECT staff_id FROM staff_accounts WHERE staff_role = 'ADMIN' AND account_status = 'active' ORDER BY staff_id FOR UPDATE"
             );
-            if (Number(activeAdmins.total) <= 1) {
-                return res.status(409).json({
-                    success: false,
-                    message: "The last active Admin account cannot be deactivated."
-                });
+            const [rows] = await connection.execute(
+                "SELECT staff_id FROM staff_accounts WHERE staff_id = ? FOR UPDATE", [staffId]
+            );
+            if (!rows.length) {
+                await connection.rollback();
+                return res.status(404).json({ success: false, message: "Staff account not found." });
             }
+            const active = admins.map(a => Number(a.staff_id));
+            if (!active.includes(currentStaffId) || (accountStatus === "inactive" && active.length === 1 && active.includes(staffId))) {
+                await connection.rollback();
+                return res.status(409).json({ success: false, message: "Administrator access changed. Refresh and try again." });
+            }
+            await connection.execute("UPDATE staff_accounts SET account_status = ? WHERE staff_id = ?", [accountStatus, staffId]);
+            await connection.commit();
+        } catch (error) {
+            await connection.rollback();
+            throw error;
+        } finally {
+            connection.release();
         }
-        await query.execute("UPDATE staff_accounts SET account_status = ? WHERE staff_id = ?", [accountStatus, staffId]);
         res.json({ success: true, message: "Staff account status updated." });
     } catch (error) {
         console.error("Admin staff status error:", error.message);

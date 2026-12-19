@@ -16,8 +16,20 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const frontendDir = path.resolve(__dirname, "../frontend");
 
+app.use("/api", (req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+});
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true }));
+
+app.use("/api", (req, res, next) => {
+    if (["POST", "PATCH"].includes(req.method) &&
+        (!req.body || typeof req.body !== "object" || Array.isArray(req.body))) {
+        return res.status(400).json({success:false, message:"A request body is required."});
+    }
+    next();
+});
 
 // API Routes
 app.use("/api/customer", kaggleCustomerRoutes);
@@ -31,9 +43,7 @@ app.use("/api/dataset", datasetRoutes);
 app.get("/api/health", (req, res) => {
     res.json({
         success: true,
-        message: "Vehicle Insurance Claim Management System is running.",
-        database: process.env.DB_NAME || "Not configured",
-        dataset: "Kaggle source available through authenticated read-only APIs"
+        message: "Vehicle Insurance Claim Management System is running."
     });
 });
 
@@ -81,7 +91,10 @@ app.use("/api", (req, res) => {
 
 // Centralized Safe Error Handler
 app.use((err, req, res, next) => {
-    console.error("Unhandled server error:", err && err.message ? err.message : err);
+    if (err.type === "entity.parse.failed" || err.type === "entity.too.large") {
+        return res.status(err.status).json({success:false, message:"Invalid request body."});
+    }
+    console.error("Unhandled server error:", err.code || err.name);
     if (res.headersSent) return next(err);
     return res.status(500).json({
         success: false,

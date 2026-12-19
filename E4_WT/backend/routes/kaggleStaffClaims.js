@@ -715,7 +715,7 @@ router.post("/claims/:claimId/decision", authenticateToken, authorizeRoles("CLAI
         return res.status(400).json({ success: false, message: "Decision must be APPROVED or REJECTED." });
     }
     const remarks = String(req.body.remarks || "Final claim decision recorded.").trim().slice(0, 500);
-    if (nextStatus === CLAIM_STATUS.REJECTED && !req.body.remarks) {
+    if (nextStatus === CLAIM_STATUS.REJECTED && !String(req.body.remarks || "").trim()) {
         return res.status(400).json({ success: false, message: "Remarks are required when rejecting a claim." });
     }
 

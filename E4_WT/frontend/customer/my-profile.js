@@ -13,6 +13,6 @@ app.wireLogout();
         Object.entries(values).forEach(([id, value]) => {
             document.getElementById(id).textContent = value ?? "Not available";
         });
-        app.message(message, "Profile loaded successfully.", "success");
+        app.message(message, "");
     } catch (error) { app.message(message, error.message, "error"); }
 })();

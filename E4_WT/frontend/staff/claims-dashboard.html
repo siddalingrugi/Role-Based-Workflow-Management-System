@@ -5,30 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Claims Officer Dashboard | VICMS</title>
     <link rel="stylesheet" href="/css/vicms-theme.css">
-    <link rel="stylesheet" href="/staff/staff.css">
+    <link rel="stylesheet" href="/staff/workspace.css">
 </head>
 <body class="staff-dashboard-page">
     <div class="staff-dashboard-layout">
         <aside class="staff-sidebar">
-            <a href="/staff" class="staff-dashboard-brand">
-                <span class="staff-brand-icon">V</span>
-                <span>VICMS<br>CLAIMS</span>
-            </a>
-            <p class="staff-sidebar-label">CLAIMS DEPARTMENT</p>
+            <a href="/staff" class="brand"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#shield-check"/></svg><span>VICMS<small>Claims Officer</small></span></a>
             <nav class="staff-sidebar-nav">
-                <a href="/staff/claims-officer/dashboard" class="active"><span>▦</span> Overview</a>
-                <a href="/staff/all-claims.html"><span>▤</span> All Claims</a>
-                <a href="/staff/pending-reviews.html"><span>◷</span> Pending Reviews</a>
-                <a href="/staff/under-investigation.html"><span>🔍</span> Under Investigation</a>
-                <a href="/staff/correction-requests.html"><span>✎</span> Correction Requests</a>
-                <a href="/staff/assessment-review.html"><span>📝</span> Assessment Review</a>
-                <a href="/staff/approved-claims.html"><span>✓</span> Approved Claims</a>
-                <a href="/staff/rejected-claims.html"><span>✕</span> Rejected Claims</a>
-                <a href="/staff/audit-history.html"><span>📜</span> Audit History</a>
-                <a href="/staff/my-profile.html"><span>♙</span> Profile</a>
+                <a href="/staff/claims-officer/dashboard" class="active" aria-current="page"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#layout-dashboard"/></svg>Overview</a>
+                <a href="/staff/all-claims.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#files"/></svg>All Claims</a>
+                <a href="/staff/pending-reviews.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#clock-3"/></svg>Pending Reviews</a>
+                <a href="/staff/under-investigation.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#search"/></svg>Under Investigation</a>
+                <a href="/staff/correction-requests.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#file-pen"/></svg>Correction Requests</a>
+                <a href="/staff/assessment-review.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#clipboard-check"/></svg>Assessment Review</a>
+                <a href="/staff/approved-claims.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#circle-check"/></svg>Approved Claims</a>
+                <a href="/staff/rejected-claims.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#circle-x"/></svg>Rejected Claims</a>
+                <a href="/staff/audit-history.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#history"/></svg>Audit History</a>
+                <a href="/staff/my-profile.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#user-round"/></svg>Profile</a>
             </nav>
             <div class="staff-sidebar-bottom">
-                <button type="button" id="staffLogoutButton"><span>↪</span> Logout</button>
+                <button type="button" id="staffLogoutButton"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#log-out"/></svg>Logout</button>
             </div>
         </aside>
 
@@ -53,11 +49,11 @@
             <section class="staff-dashboard-content">
                 <div class="staff-welcome-banner">
                     <div>
-                        <p>CLAIMS ADJUDICATION WORKSPACE</p>
+                        <span class="staff-welcome-label">Claims adjudication</span>
                         <h1>Welcome, <span id="welcomeStaffName">Officer</span>!</h1>
-                        <p>Triage submissions, request corrections, dispatch field surveyors, and record final decisions using E1 workflow validation.</p>
+                        <p>Review new claims, request missing information, coordinate vehicle inspections and make claim decisions.</p>
                     </div>
-                    <div class="staff-welcome-icon">📋</div>
+
                 </div>
 
                 <section class="staff-dashboard-section">
@@ -66,25 +62,13 @@
                         <p>Live summary across all claim lifecycle queues</p>
                     </div>
                     <div class="staff-dashboard-stats">
-                        <article class="staff-stat-card"><div class="staff-stat-icon">▤</div><p>Total Claims</p><h3 id="totalClaims">—</h3></article>
-                        <article class="staff-stat-card"><div class="staff-stat-icon">◷</div><p>Active Pipeline</p><h3 id="pendingClaims">—</h3></article>
-                        <article class="staff-stat-card"><div class="staff-stat-icon">🔍</div><p>Under Investigation</p><h3 id="investigationClaims">—</h3></article>
-                        <article class="staff-stat-card"><div class="staff-stat-icon">✎</div><p>Corrections / Info</p><h3 id="correctionClaims">—</h3></article>
-                        <article class="staff-stat-card"><div class="staff-stat-icon">✓</div><p>Approved</p><h3 id="approvedClaims">—</h3></article>
-                        <article class="staff-stat-card"><div class="staff-stat-icon">✕</div><p>Rejected</p><h3 id="rejectedClaims">—</h3></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#files"/></svg></div><p>Total Claims</p><h3 id="totalClaims">—</h3></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#clock-3"/></svg></div><p>Active Pipeline</p><h3 id="pendingClaims">—</h3></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#search"/></svg></div><p>Under Investigation</p><h3 id="investigationClaims">—</h3></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#file-pen"/></svg></div><p>Corrections / Info</p><h3 id="correctionClaims">—</h3></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#circle-check"/></svg></div><p>Approved</p><h3 id="approvedClaims">—</h3></article>
+                        <article class="staff-stat-card"><div class="staff-stat-icon"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#circle-x"/></svg></div><p>Rejected</p><h3 id="rejectedClaims">—</h3></article>
                     </div>
-                </section>
-
-                <section class="staff-dashboard-section">
-                    <div class="staff-section-heading">
-                        <h2>E1 DAA Fast Claim Lookup (Merge Sort + Binary Search)</h2>
-                        <p>Verify any numeric Claim ID using the E1 DAA algorithm suite</p>
-                    </div>
-                    <div class="table-toolbar">
-                        <input id="daaLookupInput" class="admin-search" type="number" min="1" placeholder="Enter numeric Claim ID (e.g. 50001)">
-                        <button id="daaLookupBtn" class="staff-primary-button" type="button">Run Binary Search</button>
-                    </div>
-                    <p id="daaLookupMessage" class="form-message" role="status"></p>
                 </section>
 
                 <section class="staff-dashboard-section">
@@ -94,19 +78,19 @@
                     </div>
                     <div class="staff-quick-actions">
                         <a href="/staff/pending-reviews.html" class="staff-action-card">
-                            <span>◷</span>
+                            <svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#clock-3"/></svg>
                             <h3>Pending Reviews</h3>
                             <p>Review newly submitted claims and claims awaiting final decision.</p>
                             <small>Open Queue →</small>
                         </a>
                         <a href="/staff/under-investigation.html" class="staff-action-card">
-                            <span>🔍</span>
+                            <svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#search"/></svg>
                             <h3>Under Investigation</h3>
                             <p>Track claims dispatched to Surveyors and advance completed assessments.</p>
                             <small>Open Queue →</small>
                         </a>
                         <a href="/staff/correction-requests.html" class="staff-action-card">
-                            <span>✎</span>
+                            <svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#clipboard-check"/></svg>
                             <h3>Correction Requests</h3>
                             <p>Monitor claims awaiting policyholder corrections or additional info.</p>
                             <small>Open Queue →</small>

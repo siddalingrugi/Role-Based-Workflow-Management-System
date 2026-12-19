@@ -8,6 +8,8 @@
   },
   "scripts": {
     "start": "node backend/server.js",
+    "test": "node --test tests/portal-regression.test.js && node tests/audit-isolated.js",
+    "check:local": "node scripts/check-local.js",
     "bootstrap-admin": "node scripts/bootstrap-admin.js"
   },
   "keywords": [],

@@ -34,10 +34,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Populate profile
     ui.el("profileName").textContent = user.full_name || "Administrator";
-    ui.el("profileUsername").textContent = user.username || "—";
+    ui.el("adminProfileHeading").textContent = user.full_name || "Administrator";
+    ui.el("adminProfileInitial").textContent = (user.full_name || "A").trim().charAt(0).toUpperCase();
     ui.el("profileStaffId").textContent = user.staff_id || "—";
-    ui.el("profileRole").textContent = user.role;
-    ui.el("adminApiStatus").textContent = "Connected";
 
     // Section navigation
     const sectionTitles = {
@@ -50,12 +49,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         "assessment-overview": "Assessment Overview",
         "payment-overview": "Payment Overview",
         "audit-history": "Audit History",
-        "kaggle-dataset": "Kaggle Dataset Analytics",
-        "os-monitor": "OS Engine Monitor",
         "admin-profile": "Administrator Profile"
     };
 
-    const loadedFlags = {};
+    // Refresh data on re-entry, including after an interrupted request.
+    const latestRequest = new Map();
 
     function activateSection(sectionId) {
         const target = sectionTitles[sectionId] ? sectionId : "overview";
@@ -65,28 +63,21 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.querySelectorAll("#adminNavigation a").forEach((link) => {
             link.classList.toggle("active", link.dataset.section === target);
         });
+        ui.el("adminOverviewError").textContent = "";
         ui.el("adminPageTitle").textContent = sectionTitles[target];
-        ui.el("adminBreadcrumb").textContent = `Staff Portal / Admin / ${sectionTitles[target]}`;
+        ui.el("adminBreadcrumb").textContent = `Staff Portal / Administrator / ${sectionTitles[target]}`;
 
-        if (target === "customer-management" && !loadedFlags.customers) loadCustomers().catch(handleSectionErr);
-        if (target === "policy-management" && !loadedFlags.policies) loadPolicies().catch(handleSectionErr);
-        if (target === "vehicle-management" && !loadedFlags.vehicles) loadVehicles().catch(handleSectionErr);
-        if (target === "claim-management" && !loadedFlags.claims) loadClaims().catch(handleSectionErr);
-        if (target === "assessment-overview" && !loadedFlags.assessments) loadAssessments().catch(handleSectionErr);
-        if (target === "payment-overview" && !loadedFlags.payments) loadPayments().catch(handleSectionErr);
-        if (target === "audit-history" && !loadedFlags.audit) loadAudit().catch(handleSectionErr);
-        if (target === "os-monitor") loadOsMonitor().catch(handleSectionErr);
-        if (target === "admin-profile" && !loadedFlags.daa) loadDaaSummary().catch(handleSectionErr);
+        if (target === "overview" || target === "staff-management") loadOverview().catch(handleSectionErr);
+        if (target === "customer-management") loadCustomers().catch(handleSectionErr);
+        if (target === "policy-management") loadPolicies().catch(handleSectionErr);
+        if (target === "vehicle-management") loadVehicles().catch(handleSectionErr);
+        if (target === "claim-management") loadClaims().catch(handleSectionErr);
+        if (target === "assessment-overview") loadAssessments().catch(handleSectionErr);
+        if (target === "payment-overview") loadPayments().catch(handleSectionErr);
+        if (target === "audit-history") loadAudit().catch(handleSectionErr);
     }
 
-    document.querySelectorAll("#adminNavigation a[data-section]").forEach((link) => {
-        link.addEventListener("click", (e) => {
-            e.preventDefault();
-            const sec = link.dataset.section;
-            history.replaceState(null, "", `#${sec}`);
-            activateSection(sec);
-        });
-    });
+
 
     function handleSectionErr(err) {
         console.error(err);
@@ -95,6 +86,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // 1. OVERVIEW & STAFF
     let allStaff = [];
+    let staffPage = 1;
+    const staffLimit = 15;
+    for (const [id, change] of [["staffPrev", -1], ["staffNext", 1]]) {
+        ui.el(id).addEventListener("click", () => {
+            staffPage += change;
+            renderStaffTable();
+        });
+    }
     async function loadOverview() {
         const data = await api("/api/admin/overview");
         const s = data.statistics;
@@ -150,7 +149,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         );
 
         ui.renderBarChart(
-            ui.el("adminLegacyChart"),
+            ui.el("adminStatusChart"),
             (data.claimStatuses || []).map((item) => ({
                 label: String(item.status || "unknown"),
                 count: Number(item.total)
@@ -161,7 +160,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         renderStaffTable();
     }
 
-    function renderStaffTable() {
+    function renderStaffTable(event) {
+        if (event) staffPage = 1;
         const tbody = ui.el("adminStaffTable");
         ui.clear(tbody);
         const search = ui.el("staffSearch").value.trim().toLowerCase();
@@ -178,14 +178,19 @@ document.addEventListener("DOMContentLoaded", async () => {
             return matchSearch && matchRole && matchStatus;
         });
 
+        const pages = Math.max(1, Math.ceil(filtered.length / staffLimit));
+        staffPage = Math.min(pages, Math.max(1, staffPage));
+        ui.el("staffPrev").disabled = staffPage === 1;
+        ui.el("staffNext").disabled = staffPage === pages;
+        ui.el("staffPage").textContent = `Page ${staffPage} of ${pages} · ${filtered.length} accounts`;
         if (!filtered.length) return ui.emptyRow(tbody, 7, "No matching staff accounts found.");
 
-        filtered.forEach((staff) => {
+        filtered.slice((staffPage - 1) * staffLimit, staffPage * staffLimit).forEach((staff) => {
             const row = tbody.insertRow();
             ui.addCell(row, staff.staff_id);
             ui.addCell(row, staff.full_name);
             ui.addCell(row, staff.username);
-            ui.addCell(row, staff.staff_role);
+            ui.addCell(row, staff.staff_role.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, c => c.toUpperCase()));
             ui.addCell(row, ui.statusBadge(staff.account_status), true);
             ui.addCell(row, ui.formatDate(staff.created_at));
 
@@ -197,16 +202,16 @@ document.addEventListener("DOMContentLoaded", async () => {
             btn.disabled = Number(staff.staff_id) === Number(user.staff_id) && staff.account_status === "active";
             btn.addEventListener("click", async () => {
                 const next = staff.account_status === "active" ? "inactive" : "active";
-                if (!window.confirm(`${next === "inactive" ? "Deactivate" : "Activate"} ${staff.username}?`)) return;
+                if (!await ui.confirm(`${next === "inactive" ? "Deactivate" : "Activate"} ${staff.username}?`)) return;
                 btn.disabled = true;
                 try {
                     await api(`/api/admin/staff/${staff.staff_id}/status`, {
                         method: "PATCH",
                         body: JSON.stringify({ account_status: next })
                     });
-                    await loadOverview();
+                    await loadOverview().catch(handleSectionErr);
                 } catch (err) {
-                    window.alert(err.message);
+                    await ui.notice(err.message);
                     btn.disabled = false;
                 }
             });
@@ -235,7 +240,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             msg.textContent = `${res.staff.full_name} created (${res.staff.staff_role}).`;
             msg.classList.add("success");
             form.reset();
-            await loadOverview();
+            await loadOverview().catch(handleSectionErr);
         } catch (err) {
             msg.textContent = err.message;
             msg.classList.add("error");
@@ -247,7 +252,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     // 3. POLICYHOLDERS
     let customerPage = 1;
     async function loadCustomers() {
-        loadedFlags.customers = true;
+        const version = Symbol();
+        latestRequest.set("customers", version);
         const params = new URLSearchParams({
             page: customerPage,
             limit: 25,
@@ -255,6 +261,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             creditBand: ui.el("customerCreditFilter").value
         });
         const data = await api(`/api/admin/customers?${params.toString()}`);
+        if (latestRequest.get("customers") !== version) return;
         const tbody = ui.el("adminCustomerTable");
         ui.clear(tbody);
         if (!data.customers.length) ui.emptyRow(tbody, 9, "No policyholders match this search.");
@@ -290,6 +297,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         ui.el("adminModalTitle").textContent = `Policyholder #${policyholderId} Linked Records`;
         body.innerHTML = '<div class="vicms-loading-box">Loading policyholder policies, vehicles, and claims...</div>';
         modal.hidden = false;
+        ui.el("adminModalClose").focus();
 
         try {
             const data = await api(`/api/admin/customers/${encodeURIComponent(policyholderId)}`);
@@ -374,14 +382,15 @@ document.addEventListener("DOMContentLoaded", async () => {
                 });
             }
         } catch (err) {
-            body.innerHTML = `<div class="vicms-alert is-error">${err.message}</div>`;
+            body.textContent = err.message;
         }
     }
 
     // 4. POLICIES
     let policyPage = 1;
     async function loadPolicies() {
-        loadedFlags.policies = true;
+        const version = Symbol();
+        latestRequest.set("policies", version);
         const params = new URLSearchParams({
             page: policyPage,
             limit: 25,
@@ -390,6 +399,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             coverage: ui.el("policyCoverageFilter").value
         });
         const data = await api(`/api/admin/policies?${params.toString()}`);
+        if (latestRequest.get("policies") !== version) return;
         const tbody = ui.el("adminPolicyTable");
         ui.clear(tbody);
         if (!data.policies.length) ui.emptyRow(tbody, 9, "No policies match this filter.");
@@ -413,7 +423,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     // 5. VEHICLES
     let vehiclePage = 1;
     async function loadVehicles() {
-        loadedFlags.vehicles = true;
+        const version = Symbol();
+        latestRequest.set("vehicles", version);
         const params = new URLSearchParams({
             page: vehiclePage,
             limit: 25,
@@ -421,6 +432,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             bodyType: ui.el("vehicleBodyFilter").value
         });
         const data = await api(`/api/admin/vehicles?${params.toString()}`);
+        if (latestRequest.get("vehicles") !== version) return;
         const tbody = ui.el("adminVehicleTable");
         ui.clear(tbody);
         if (!data.vehicles.length) ui.emptyRow(tbody, 8, "No vehicles match this search.");
@@ -445,7 +457,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     // 6. CLAIMS + WORKFLOW MODAL
     let claimPage = 1;
     async function loadClaims() {
-        loadedFlags.claims = true;
+        const version = Symbol();
+        latestRequest.set("claims", version);
         const sortVal = ui.el("claimSortFilter").value;
         const [sortBy, sortDir] = sortVal ? sortVal.split(":") : ["", ""];
         const params = new URLSearchParams({
@@ -456,6 +469,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             ...(sortBy ? { sortBy, sortDir } : {})
         });
         const data = await api(`/api/admin/claims?${params.toString()}`);
+        if (latestRequest.get("claims") !== version) return;
         const tbody = ui.el("adminClaimTable");
         ui.clear(tbody);
         if (!data.claims.length) ui.emptyRow(tbody, 9, "No claims match this search.");
@@ -489,6 +503,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         ui.el("adminModalTitle").textContent = `Claim #${claimId} Workflow Details`;
         body.innerHTML = '<div class="vicms-loading-box">Loading claim details...</div>';
         modal.hidden = false;
+        ui.el("adminModalClose").focus();
 
         try {
             const data = await api(`/api/admin/claims/${encodeURIComponent(claimId)}`);
@@ -572,7 +587,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 });
             }
         } catch (err) {
-            body.innerHTML = `<div class="vicms-alert is-error">${err.message}</div>`;
+            body.textContent = err.message;
         }
     }
 
@@ -586,13 +601,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     // 7. ASSESSMENTS
     let assessmentPage = 1;
     async function loadAssessments() {
-        loadedFlags.assessments = true;
+        const version = Symbol();
+        latestRequest.set("assessments", version);
         const params = new URLSearchParams({
             page: assessmentPage,
             limit: 25,
             search: ui.el("assessmentSearch").value.trim()
         });
         const data = await api(`/api/admin/assessments?${params.toString()}`);
+        if (latestRequest.get("assessments") !== version) return;
         const tbody = ui.el("adminAssessmentTable");
         ui.clear(tbody);
         if (!data.assessments.length) ui.emptyRow(tbody, 9, "No assessments found.");
@@ -616,7 +633,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     // 8. PAYMENTS
     let paymentPage = 1;
     async function loadPayments() {
-        loadedFlags.payments = true;
+        const version = Symbol();
+        latestRequest.set("payments", version);
         const params = new URLSearchParams({
             page: paymentPage,
             limit: 25,
@@ -624,6 +642,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             method: ui.el("paymentMethodFilter").value
         });
         const data = await api(`/api/admin/payments?${params.toString()}`);
+        if (latestRequest.get("payments") !== version) return;
         const tbody = ui.el("adminPaymentTable");
         ui.clear(tbody);
         if (!data.payments.length) ui.emptyRow(tbody, 7, "No payment records found.");
@@ -647,7 +666,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     // 9. AUDIT HISTORY
     let auditPage = 1;
     async function loadAudit() {
-        loadedFlags.audit = true;
+        const version = Symbol();
+        latestRequest.set("audit", version);
         const params = new URLSearchParams({
             page: auditPage,
             limit: 25,
@@ -655,6 +675,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             action: ui.el("auditActionFilter").value
         });
         const data = await api(`/api/admin/audit-history?${params.toString()}`);
+        if (latestRequest.get("audit") !== version) return;
         const tbody = ui.el("adminAuditTable");
         ui.clear(tbody);
         if (!data.auditHistory.length) ui.emptyRow(tbody, 9, "No audit records found.");
@@ -676,226 +697,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         ui.el("auditPrev").disabled = data.page <= 1;
         ui.el("auditNext").disabled = data.page >= data.totalPages;
     }
-
-    // 11. E3 OS ENGINE MONITOR
-    async function loadOsMonitor() {
-        const data = await api("/api/admin/os-monitor");
-        const m = data.monitor;
-
-        ui.el("osKernelStatus").textContent = m.kernelStatus;
-        ui.el("osUptime").textContent = `Uptime: ${m.uptimeSeconds}s`;
-        ui.el("osActiveCount").textContent = m.processes.activeCount;
-        ui.el("osProcessTotals").textContent = `Created ${m.processes.totalCreated} · Completed ${m.processes.totalCompleted} · Failed ${m.processes.totalFailed}`;
-        ui.el("osReadyQueueLen").textContent = m.cpuScheduler.readyQueueLength;
-        ui.el("osDispatchedCount").textContent = `Dispatched ${m.cpuScheduler.totalDispatched}`;
-        ui.el("osMemoryUsed").textContent = `${m.memory.usedMemory} / ${m.memory.totalMemory} KB`;
-        ui.el("osMemoryFree").textContent = `Available ${m.memory.availableMemory} KB`;
-        ui.el("osWaitingLocks").textContent = m.synchronization.waitingLocks;
-        ui.el("osMutexState").textContent = `Mutex: ${m.synchronization.mutexLocked ? "LOCKED" : "UNLOCKED"} (${m.synchronization.mutexWaitingCount} waiting)`;
-        ui.el("osIoActive").textContent = m.io.activeRequests;
-        ui.el("osIoTotals").textContent = `Total I/O ${m.io.totalIoOperations} · Syscalls ${m.fileSystem.totalSystemCalls}`;
-
-        ui.el("osMemoryPctLabel").textContent = `${m.memory.utilizationPercent}% simulated memory utilized (${m.memory.allocations.length} active allocations)`;
-        ui.el("osMemoryBar").style.width = `${Math.min(100, m.memory.utilizationPercent)}%`;
-        const np = m.memory.nodeProcess || {};
-        ui.el("osNodeMemoryLabel").textContent = `Actual Node.js Process: RSS ${np.rssMB ?? "—"} MB · Heap ${np.heapUsedMB ?? "—"} / ${np.heapTotalMB ?? "—"} MB`;
-
-        const allocList = ui.el("osMemoryAllocList");
-        ui.clear(allocList);
-        if (!m.memory.allocations.length) {
-            allocList.textContent = "All process memory blocks are currently released.";
-        } else {
-            m.memory.allocations.forEach((a) => {
-                const p = document.createElement("p");
-                p.style.margin = "4px 0";
-                p.textContent = `PID ${a.pid.slice(0, 8)}… → ${a.size} KB`;
-                allocList.appendChild(p);
-            });
-        }
-
-        ui.el("osSchedulerPolicy").textContent = m.cpuScheduler.algorithm;
-        const sc = m.processes.stateCounts || {};
-        ui.el("osProcessStateSummary").textContent =
-            `NEW ${sc.NEW || 0} · READY ${sc.READY || 0} · RUNNING ${sc.RUNNING || 0} · WAITING ${sc.WAITING || 0} · TERMINATED ${sc.TERMINATED || 0} · FAILED ${sc.FAILED || 0}`;
-
-        const rq = ui.el("osReadyQueueList");
-        ui.clear(rq);
-        if (!m.cpuScheduler.readyQueue.length && !(m.processes.waitingProcesses || []).length) {
-            rq.textContent = "FCFS Ready Queue is empty (0 waiting processes).";
-        } else {
-            m.cpuScheduler.readyQueue.forEach((pid, idx) => {
-                const p = document.createElement("p");
-                p.style.margin = "4px 0";
-                p.textContent = `READY #${idx + 1} PID ${pid}`;
-                rq.appendChild(p);
-            });
-            (m.processes.waitingProcesses || []).forEach((wp) => {
-                const p = document.createElement("p");
-                p.style.margin = "4px 0";
-                p.textContent = `WAITING PID ${wp.pid.slice(0, 8)}… (${wp.name}) on ${wp.waitingOn || "LOCK"}`;
-                rq.appendChild(p);
-            });
-        }
-
-        const rdHost = ui.el("osRecentDispatchesList");
-        ui.clear(rdHost);
-        const dispatches = (m.cpuScheduler.recentDispatches || []).slice(0, 5);
-        if (!dispatches.length) {
-            rdHost.textContent = "No FCFS dispatches recorded yet.";
-        } else {
-            dispatches.forEach((d) => {
-                const p = document.createElement("p");
-                p.style.margin = "3px 0";
-                p.textContent = `Seq #${d.arrivalSeq ?? "—"} · PID ${d.pid.slice(0, 8)}… · Wait ${d.waitTimeMs}ms`;
-                rdHost.appendChild(p);
-            });
-        }
-
-        const lm = m.synchronization.lockManager || {};
-        ui.el("osDeadlockPolicy").textContent = `${lm.policy || "FIFO Mutual Exclusion"} · Wait-For Edges: ${(lm.waitForGraph || []).length}`;
-        const wfgHost = ui.el("osWaitForGraphList");
-        ui.clear(wfgHost);
-        if (!lm.waitForGraph || !lm.waitForGraph.length) {
-            wfgHost.textContent = "Wait-For Graph: 0 edges (no circular wait / deadlock).";
-        } else {
-            lm.waitForGraph.forEach((edge) => {
-                const p = document.createElement("p");
-                p.style.margin = "3px 0";
-                p.textContent = `Wait Edge: ${edge.waitingPid.slice(0, 8)}… → held by ${edge.heldByPid.slice(0, 8)}…`;
-                wfgHost.appendChild(p);
-            });
-        }
-        const lmHost = ui.el("osLockManagerList");
-        ui.clear(lmHost);
-        if (!lm.locks || !lm.locks.length) {
-            lmHost.textContent = "No claim/resource locks have been acquired in this server session yet.";
-        } else {
-            lm.locks.slice(0, 12).forEach((lk) => {
-                const p = document.createElement("p");
-                p.style.margin = "5px 0";
-                const owner = lk.ownerPid ? `Owner ${lk.ownerActor || lk.ownerPid.slice(0, 8)}` : "Unlocked";
-                p.textContent = `${lk.resourceId} [${lk.state}] · ${owner} · Queue ${lk.waitingCount} · Acquisitions ${lk.acquisitionCount} · Timeouts ${lk.timeoutCount}`;
-                lmHost.appendChild(p);
-            });
-        }
-
-        const resHost = ui.el("osResourceLocksList");
-        ui.clear(resHost);
-        m.synchronization.resources.forEach((r) => {
-            const p = document.createElement("p");
-            p.style.margin = "6px 0";
-            p.textContent = `[Order ${r.order}] ${r.name}: ${r.available}/${r.capacity} available · Queue: ${r.waitingCount}`;
-            resHost.appendChild(p);
-        });
-
-        ui.el("osFsNote").textContent = `Simulated Virtual FileSystem: ${m.fileSystem.activeVirtualFiles} active trace files · ${m.fileSystem.totalSystemCalls} syscalls`;
-        const devHost = ui.el("osDevicesList");
-        ui.clear(devHost);
-        m.io.devices.forEach((d) => {
-            const p = document.createElement("p");
-            p.style.margin = "6px 0";
-            const lastOp = d.value && d.value.lastOperation ? ` · Last: ${d.value.lastOperation}` : "";
-            p.textContent = `${d.name} [${d.status}]${lastOp}`;
-            devHost.appendChild(p);
-        });
-
-        const ioHost = ui.el("osRecentIoList");
-        ui.clear(ioHost);
-        const ioOps = (m.io.recentOperations || []).slice(0, 5);
-        if (!ioOps.length) {
-            ioHost.textContent = "No I/O operations logged yet.";
-        } else {
-            ioOps.forEach((op) => {
-                const p = document.createElement("p");
-                p.style.margin = "3px 0";
-                p.textContent = `#${op.ioId} ${op.operationName} (${op.deviceName}) [${op.status}] · ${op.durationMs ?? 0}ms`;
-                ioHost.appendChild(p);
-            });
-        }
-
-        const lockEventsBody = ui.el("osLockEventsTable");
-        ui.clear(lockEventsBody);
-        const lockEvents = lm.recentEvents || [];
-        if (!lockEvents.length) {
-            ui.emptyRow(lockEventsBody, 6, "No FIFO lock events recorded yet.");
-        } else {
-            lockEvents.slice(0, 20).forEach((ev) => {
-                const row = lockEventsBody.insertRow();
-                ui.addCell(row, ev.eventType);
-                ui.addCell(row, ev.resourceId);
-                ui.addCell(row, ev.pid ? ev.pid.slice(0, 8) : "—");
-                ui.addCell(row, ev.actor || "—");
-                const detail = ev.reason || (ev.queuePosition ? `Queue pos #${ev.queuePosition}` : (ev.waitedMs !== undefined ? `Waited ${ev.waitedMs}ms` : "OK"));
-                ui.addCell(row, detail);
-                ui.addCell(row, ui.formatDateTime(ev.timestamp));
-            });
-        }
-
-        const actBody = ui.el("osActivityTable");
-        ui.clear(actBody);
-        if (!m.recentActivity.length) {
-            ui.emptyRow(actBody, 9, "No OS process activity recorded yet. Submit a claim, workflow transition, assessment, or payment to trace live kernel operations.");
-            return;
-        }
-        m.recentActivity.forEach((act) => {
-            const row = actBody.insertRow();
-            ui.addCell(row, act.pid.slice(0, 8));
-            ui.addCell(row, act.claimId ? `${act.name} (Claim #${act.claimId})` : act.name);
-            ui.addCell(row, act.actor);
-            ui.addCell(row, act.resourceName);
-            ui.addCell(row, act.deviceName);
-            ui.addCell(row, `${act.memoryAllocated} KB`);
-            ui.addCell(row, ui.statusBadge(`${act.state}${act.lockState ? `_${act.lockState}` : ""}`), true);
-            ui.addCell(row, `${act.durationMs} ms`);
-            ui.addCell(row, ui.formatDateTime(act.timestamp));
-        });
-    }
-
-    ui.el("osRefreshBtn").addEventListener("click", () => loadOsMonitor().catch(handleSectionErr));
-
-    // 12. E1 DAA SUMMARY & BINARY SEARCH LOOKUP
-    async function loadDaaSummary(claimId = "") {
-        loadedFlags.daa = true;
-        const url = claimId ? `/api/admin/daa-summary?claimId=${encodeURIComponent(claimId)}` : "/api/admin/daa-summary";
-        const data = await api(url);
-        const cards = ui.el("daaComplexityCards");
-        ui.clear(cards);
-        (data.workflowGraph?.complexities || []).forEach((item) => {
-            const card = document.createElement("article");
-            card.className = "staff-os-card";
-            const h3 = document.createElement("h3");
-            h3.textContent = item.name;
-            const pPurpose = document.createElement("p");
-            pPurpose.style.fontSize = "12.5px";
-            pPurpose.textContent = item.purpose || item.explanation;
-            const pTimes = document.createElement("p");
-            pTimes.style.fontSize = "12px";
-            pTimes.textContent = `Best: ${item.bestCaseTime || item.timeComplexity} · Avg: ${item.averageCaseTime || item.timeComplexity} · Worst: ${item.worstCaseTime || item.timeComplexity} · Space: ${item.spaceComplexity}`;
-            const pIo = document.createElement("p");
-            pIo.style.fontSize = "12px";
-            pIo.style.color = "#475569";
-            pIo.textContent = `Input: ${item.input || "—"} | Output: ${item.output || "—"}`;
-            const pUsage = document.createElement("p");
-            pUsage.style.color = "#0F766E";
-            pUsage.style.fontSize = "12px";
-            pUsage.textContent = `Usage: ${item.applicationUsage || item.explanation}`;
-            card.append(h3, pPurpose, pTimes, pIo, pUsage);
-            cards.appendChild(card);
-        });
-        if (claimId) {
-            const msg = ui.el("daaLookupResult");
-            msg.textContent = data.daa.found
-                ? `Claim ID ${data.daa.targetId} found at sorted index ${data.daa.sortedIndex} across ${data.daa.totalCount} claim IDs (Merge Sort + Binary Search).`
-                : `Claim ID ${data.daa.targetId} not found across ${data.daa.totalCount} claim IDs.`;
-            msg.className = `form-message ${data.daa.found ? "success" : "error"}`;
-        }
-    }
-
-    ui.el("daaRunLookupBtn").addEventListener("click", () => {
-        const val = ui.el("daaClaimIdInput").value.trim();
-        if (!val) return;
-        loadDaaSummary(val).catch(handleSectionErr);
-    });
 
     // Pagination & Debounced Search Bindings
     const bindPager = (prevId, nextId, getPage, setPage, loader) => {
@@ -936,7 +737,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     bindSearch("claimSearch", (p) => { claimPage = p; }, loadClaims);
     ui.el("claimStatusFilter").addEventListener("change", () => { claimPage = 1; loadClaims().catch(handleSectionErr); });
     ui.el("claimSortFilter").addEventListener("change", () => { claimPage = 1; loadClaims().catch(handleSectionErr); });
-
     bindPager("assessmentPrev", "assessmentNext", () => assessmentPage, (p) => { assessmentPage = p; }, loadAssessments);
     bindSearch("assessmentSearch", (p) => { assessmentPage = p; }, loadAssessments);
 
@@ -948,12 +748,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     bindSearch("auditSearch", (p) => { auditPage = p; }, loadAudit);
     ui.el("auditActionFilter").addEventListener("change", () => { auditPage = 1; loadAudit().catch(handleSectionErr); });
 
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") ui.el("adminClaimModal").hidden = true;
+    });
+    window.addEventListener("hashchange", () => { ui.el("adminClaimModal").hidden = true; });
+
     // Initial load
-    const hashSection = location.hash ? location.hash.slice(1) : "overview";
-    activateSection(hashSection);
-    try {
-        await loadOverview();
-    } catch (err) {
-        handleSectionErr(err);
-    }
+    ui.routeSections(sectionTitles, "overview", activateSection);
 });

@@ -25,7 +25,7 @@ function renderPage() {
             "No matching claims found",
             "Try clearing your search or status filter, or submit a new claim."
         );
-        app.message(message, "0 claim(s) matched.");
+        app.message(message, "");
         return;
     }
 
@@ -40,9 +40,9 @@ function renderPage() {
 
         const heading = document.createElement("div");
         heading.className = "customer-claim-heading";
-        const title = document.createElement("h3");
+        const title = document.createElement("h2");
         title.textContent = `${claim.claim_number} · #${claim.claim_id}`;
-        heading.append(title, app.statusBadge(claim.status));
+        heading.append(app.icon("file-text"), title, app.statusBadge(claim.status));
 
         const grid = document.createElement("div");
         grid.className = "customer-claim-details";
@@ -62,13 +62,13 @@ function renderPage() {
         detailLink.className = "customer-btn";
         detailLink.href = `/customer/claims/${encodeURIComponent(claim.claim_id)}`;
         detailLink.textContent = ["CORRECTION_REQUESTED", "ADDITIONAL_INFORMATION_REQUESTED"].includes(String(claim.status).toUpperCase())
-            ? "Action Required · Open Details"
-            : "View Details";
+            ? "Respond to request"
+            : "View details";
 
         const trackLink = document.createElement("a");
         trackLink.className = "customer-btn customer-btn-secondary";
         trackLink.href = `/customer/track?claimId=${encodeURIComponent(claim.claim_id)}`;
-        trackLink.textContent = "Track Claim";
+        trackLink.textContent = "Track claim";
 
         actions.append(detailLink, trackLink);
         card.append(heading, grid, actions);
@@ -80,7 +80,7 @@ function renderPage() {
     prevBtn.disabled = currentPage <= 1;
     nextBtn.disabled = currentPage >= totalPages;
 
-    app.message(message, `${filteredClaims.length} claim(s) found.`, "success");
+    app.message(message, `${filteredClaims.length} ${filteredClaims.length === 1 ? "claim" : "claims"}`);
 }
 
 function applyFilters() {
@@ -99,6 +99,10 @@ function applyFilters() {
 }
 
 async function loadClaims(serverQuery = "") {
+    const searchButton = document.querySelector("#claimSearchForm [type=submit]");
+    searchButton.disabled = true;
+    sortFilter.disabled = true;
+    app.message(message, "Finding claims…");
     try {
         await app.init();
         const sortVal = sortFilter ? sortFilter.value : "";
@@ -109,14 +113,18 @@ async function loadClaims(serverQuery = "") {
             query.set("sortDir", sortDir);
         }
         const path = serverQuery
-            ? `/api/customer/claims/search?q=${encodeURIComponent(serverQuery)}`
+            ? `/api/customer/claims/search?q=${encodeURIComponent(serverQuery)}${query.toString() ? "&" + query.toString() : ""}`
             : `/api/customer/claims${query.toString() ? `?${query.toString()}` : ""}`;
         const data = await app.api(path);
         allClaims = data.claims || [];
         applyFilters();
     } catch (error) {
+        paginationEl.hidden = true;
         app.message(message, error.message, "error");
         app.setEmpty(container, "Unable to load claims", error.message);
+    } finally {
+        searchButton.disabled = false;
+        sortFilter.disabled = false;
     }
 }
 
@@ -144,12 +152,14 @@ prevBtn.addEventListener("click", () => {
     if (currentPage > 1) {
         currentPage -= 1;
         renderPage();
+        container.scrollIntoView({ block: "start" });
     }
 });
 
 nextBtn.addEventListener("click", () => {
     currentPage += 1;
     renderPage();
+    container.scrollIntoView({ block: "start" });
 });
 
 loadClaims();

@@ -17,8 +17,8 @@ function updateSelectedPolicyDetails() {
         policyHint.textContent = "Select a policy to see coverage period and vehicle details.";
         return;
     }
-    vehicleInfo.value = `${p.make} ${p.model} ${p.model_year} (VIN: ${p.vin})`;
-    policyHint.textContent = `Coverage: ${p.coverage} · Valid ${app.date(p.start_date)} to ${app.date(p.end_date)} · Deductible ${app.amount(p.deductible)}`;
+    vehicleInfo.value = `${p.make} ${p.model} (${p.model_year})\nVIN ${p.vin}`;
+    policyHint.textContent = `${p.policy_number} · ${p.coverage} · Valid ${app.date(p.start_date)} to ${app.date(p.end_date)} · Deductible ${app.amount(p.deductible)}`;
     const dateInput = document.getElementById("incidentDate");
     const todayStr = new Date().toISOString().slice(0, 10);
     const endStr = String(p.end_date).slice(0, 10);
@@ -34,13 +34,14 @@ async function initialize() {
         policySelect.replaceChildren(new Option("Select active policy", ""));
         policies.forEach((p) =>
             policySelect.add(
-                new Option(`${p.policy_number} — ${p.make} ${p.model} (${p.model_year})`, p.policy_id)
+                new Option(`${p.policy_number} · ${p.make} ${p.model}`, p.policy_id)
             )
         );
         const preselected = new URLSearchParams(location.search).get("policyId");
         if (preselected && policies.some((p) => String(p.policy_id) === preselected)) {
             policySelect.value = preselected;
             updateSelectedPolicyDetails();
+            fitVehicleDetails();
         }
         if (!policies.length) {
             app.message(message, "No active policies are available for claim submission.", "error");
@@ -52,6 +53,13 @@ async function initialize() {
 }
 
 policySelect.addEventListener("change", updateSelectedPolicyDetails);
+// Keep the full vehicle description visible with long model names and narrow screens.
+function fitVehicleDetails() {
+    vehicleInfo.style.height = "auto";
+    vehicleInfo.style.height = (vehicleInfo.scrollHeight + 2) + "px";
+}
+if (window.ResizeObserver) new ResizeObserver(fitVehicleDetails).observe(policySelect);
+policySelect.addEventListener("change", fitVehicleDetails);
 
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -77,23 +85,28 @@ form.addEventListener("submit", async (event) => {
         });
         app.message(
             message,
-            `Claim submitted successfully. Claim Number: ${data.claim.claim_number}.`,
+            `Claim ${data.claim.claim_number} submitted successfully.`,
             "success"
         );
         const viewBtn = document.createElement("a");
         viewBtn.className = "customer-btn";
         viewBtn.href = `/customer/claims/${encodeURIComponent(data.claim.claim_id)}`;
-        viewBtn.textContent = `Open ${data.claim.claim_number} Details →`;
-        submittedActions.appendChild(viewBtn);
+        viewBtn.textContent = `View ${data.claim.claim_number}`;
+        const trackBtn = document.createElement("a");
+        trackBtn.className = "customer-btn customer-btn-secondary";
+        trackBtn.href = `/customer/track?claimId=${encodeURIComponent(data.claim.claim_id)}`;
+        trackBtn.textContent = "Track claim";
+        submittedActions.append(viewBtn, trackBtn);
 
         form.reset();
+        fitVehicleDetails();
         vehicleInfo.value = "";
         policyHint.textContent = "Select a policy to see coverage period and vehicle details.";
     } catch (error) {
         app.message(message, error.message, "error");
     } finally {
         button.disabled = false;
-        button.textContent = "Submit Claim";
+        button.textContent = "Submit claim";
     }
 });
 

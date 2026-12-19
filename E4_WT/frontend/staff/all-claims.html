@@ -5,30 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>All Claims | VICMS</title>
     <link rel="stylesheet" href="/css/vicms-theme.css">
-    <link rel="stylesheet" href="/staff/staff.css">
+    <link rel="stylesheet" href="/staff/workspace.css">
 </head>
 <body class="staff-dashboard-page">
     <div class="staff-dashboard-layout">
         <aside class="staff-sidebar">
-            <a href="/staff" class="staff-dashboard-brand">
-                <span class="staff-brand-icon">V</span>
-                <span>VICMS<br>CLAIMS</span>
-            </a>
-            <p class="staff-sidebar-label">CLAIMS DEPARTMENT</p>
+            <a href="/staff" class="brand"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#shield-check"/></svg><span>VICMS<small>Claims Officer</small></span></a>
             <nav class="staff-sidebar-nav">
-                <a href="/staff/claims-officer/dashboard"><span>▦</span> Overview</a>
-                <a href="/staff/all-claims.html" class="active"><span>▤</span> All Claims</a>
-                <a href="/staff/pending-reviews.html"><span>◷</span> Pending Reviews</a>
-                <a href="/staff/under-investigation.html"><span>🔍</span> Under Investigation</a>
-                <a href="/staff/correction-requests.html"><span>✎</span> Correction Requests</a>
-                <a href="/staff/assessment-review.html"><span>📝</span> Assessment Review</a>
-                <a href="/staff/approved-claims.html"><span>✓</span> Approved Claims</a>
-                <a href="/staff/rejected-claims.html"><span>✕</span> Rejected Claims</a>
-                <a href="/staff/audit-history.html"><span>📜</span> Audit History</a>
-                <a href="/staff/my-profile.html"><span>♙</span> Profile</a>
+                <a href="/staff/claims-officer/dashboard"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#layout-dashboard"/></svg>Overview</a>
+                <a href="/staff/all-claims.html" class="active" aria-current="page"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#files"/></svg>All Claims</a>
+                <a href="/staff/pending-reviews.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#clock-3"/></svg>Pending Reviews</a>
+                <a href="/staff/under-investigation.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#search"/></svg>Under Investigation</a>
+                <a href="/staff/correction-requests.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#file-pen"/></svg>Correction Requests</a>
+                <a href="/staff/assessment-review.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#clipboard-check"/></svg>Assessment Review</a>
+                <a href="/staff/approved-claims.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#circle-check"/></svg>Approved Claims</a>
+                <a href="/staff/rejected-claims.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#circle-x"/></svg>Rejected Claims</a>
+                <a href="/staff/audit-history.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#history"/></svg>Audit History</a>
+                <a href="/staff/my-profile.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#user-round"/></svg>Profile</a>
             </nav>
             <div class="staff-sidebar-bottom">
-                <button type="button" id="staffLogoutButton"><span>↪</span> Logout</button>
+                <button type="button" id="staffLogoutButton"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#log-out"/></svg>Logout</button>
             </div>
         </aside>
 
@@ -59,28 +55,28 @@
 
                 <section class="staff-dashboard-section">
                     <div class="table-toolbar">
-                        <input type="search" id="claimSearch" class="admin-search" placeholder="Search claim #, ID, customer, policy # or peril">
-                        <select id="statusFilter" class="admin-search">
+                        <input type="search" id="claimSearch" class="admin-search" aria-label="Search claim #, ID, customer, policy # or peril" placeholder="Search claims…">
+                        <select id="statusFilter" class="admin-search" aria-label="Filter · All Statuses">
                             <option value="">All Statuses</option>
-                            <option value="SUBMITTED">SUBMITTED</option>
-                            <option value="UNDER_REVIEW">UNDER_REVIEW</option>
-                            <option value="CORRECTION_REQUESTED">CORRECTION_REQUESTED</option>
-                            <option value="ASSESSMENT_PENDING">ASSESSMENT_PENDING</option>
-                            <option value="ASSESSED">ASSESSED</option>
-                            <option value="REPAIR_DOCUMENTS_PENDING">REPAIR_DOCUMENTS_PENDING</option>
-                            <option value="ADDITIONAL_INFORMATION_REQUESTED">ADDITIONAL_INFORMATION_REQUESTED</option>
-                            <option value="CLAIMS_OFFICER_REVIEW">CLAIMS_OFFICER_REVIEW</option>
-                            <option value="APPROVED">APPROVED</option>
-                            <option value="REIMBURSEMENT_RECORDED">REIMBURSEMENT_RECORDED</option>
-                            <option value="REJECTED">REJECTED</option>
-                            <option value="CLOSED">CLOSED</option>
+                            <option value="SUBMITTED">New Submission</option>
+                            <option value="UNDER_REVIEW">Under Review</option>
+                            <option value="CORRECTION_REQUESTED">Correction Requested</option>
+                            <option value="ASSESSMENT_PENDING">Inspection Pending</option>
+                            <option value="ASSESSED">Inspection Completed</option>
+                            <option value="REPAIR_DOCUMENTS_PENDING">Documents Required</option>
+                            <option value="ADDITIONAL_INFORMATION_REQUESTED">Additional Information Requested</option>
+                            <option value="CLAIMS_OFFICER_REVIEW">Final Review</option>
+                            <option value="APPROVED">Approved</option>
+                            <option value="REIMBURSEMENT_RECORDED">Payment Recorded</option>
+                            <option value="REJECTED">Rejected</option>
+                            <option value="CLOSED">Closed</option>
                         </select>
-                        <select id="claimSortFilter" class="admin-search">
+                        <select id="claimSortFilter" class="admin-search" aria-label="Filter · Default Sort (Newest)">
                             <option value="">Default Sort (Newest)</option>
-                            <option value="claimed_amount:desc">E1 Merge Sort: Amount High → Low</option>
-                            <option value="claimed_amount:asc">E1 Merge Sort: Amount Low → High</option>
-                            <option value="claim_id:desc">E1 Merge Sort: Claim ID High → Low</option>
-                            <option value="claim_id:asc">E1 Merge Sort: Claim ID Low → High</option>
+                            <option value="claimed_amount:desc">Amount: High to Low</option>
+                            <option value="claimed_amount:asc">Amount: Low to High</option>
+                            <option value="claim_id:desc">Claim Number: High to Low</option>
+                            <option value="claim_id:asc">Claim Number: Low to High</option>
                         </select>
                         <button type="button" id="resetFiltersButton" class="staff-secondary-button">Reset</button>
                     </div>

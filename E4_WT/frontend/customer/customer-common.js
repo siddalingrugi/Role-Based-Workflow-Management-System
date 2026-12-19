@@ -1,10 +1,10 @@
 (() => {
     const token = sessionStorage.getItem("customerToken");
 
-    function logout() {
+    function logout(reason = "") {
         sessionStorage.removeItem("customerToken");
         sessionStorage.removeItem("customerUser");
-        window.location.replace("/customer/login");
+        window.location.replace("/customer/login" + (reason ? "?notice=" + reason : ""));
     }
 
     async function api(path, options = {}) {
@@ -22,7 +22,7 @@
         const response = await fetch(path, { ...options, headers, cache: "no-store" });
         const data = await response.json().catch(() => ({}));
         if (response.status === 401 || response.status === 403) {
-            logout();
+            logout("expired");
             throw new Error(data.message || "Your session has expired.");
         }
         if (!response.ok) throw new Error(data.message || "Request failed.");
@@ -60,7 +60,8 @@
     }
 
     function formatStatusLabel(status) {
-        return String(status || "UNKNOWN").replaceAll("_", " ");
+        const text = String(status || "Unknown").replaceAll("_", " ").toLowerCase();
+        return text.charAt(0).toUpperCase() + text.slice(1);
     }
 
     function statusClass(status) {
@@ -104,21 +105,21 @@
         const normalized = String(currentStatus || "").toUpperCase();
 
         const steps = [
-            { key: "SUBMITTED", label: "1. Submitted" },
-            { key: "UNDER_REVIEW", label: "2. Initial Review" },
-            { key: "ASSESSMENT_PENDING", label: "3. Survey Assigned" },
-            { key: "ASSESSED", label: "4. Assessed" },
-            { key: "REPAIR_DOCUMENTS_PENDING", label: "5. Doc Review" },
-            { key: "CLAIMS_OFFICER_REVIEW", label: "6. Final Review" },
-            { key: "APPROVED", label: "7. Approved" },
-            { key: "REIMBURSEMENT_RECORDED", label: "8. Payment" },
-            { key: "CLOSED", label: "9. Closed" }
+            { key: "SUBMITTED", label: "Submitted" },
+            { key: "UNDER_REVIEW", label: "Initial review" },
+            { key: "ASSESSMENT_PENDING", label: "Survey assigned" },
+            { key: "ASSESSED", label: "Assessed" },
+            { key: "REPAIR_DOCUMENTS_PENDING", label: "Documents" },
+            { key: "CLAIMS_OFFICER_REVIEW", label: "Final review" },
+            { key: "APPROVED", label: "Approved" },
+            { key: "REIMBURSEMENT_RECORDED", label: "Payment" },
+            { key: "CLOSED", label: "Closed" }
         ];
 
         if (normalized === "REJECTED") {
             const rejectedBanner = document.createElement("div");
             rejectedBanner.className = "vicms-alert is-error";
-            rejectedBanner.textContent = "Claim Decision: REJECTED — Review remarks in audit history.";
+            rejectedBanner.textContent = "Claim rejected. Check the status history for the reason.";
             container.appendChild(rejectedBanner);
             return;
         }
@@ -126,35 +127,41 @@
         if (normalized === "CORRECTION_REQUESTED") {
             const alert = document.createElement("div");
             alert.className = "vicms-alert is-warning";
-            alert.textContent = "Action Needed: Claims Officer requested corrections before review can continue.";
+            alert.textContent = "The claims officer needs a correction. Use the correction form in claim details.";
             container.appendChild(alert);
         } else if (normalized === "ADDITIONAL_INFORMATION_REQUESTED") {
             const alert = document.createElement("div");
             alert.className = "vicms-alert is-warning";
-            alert.textContent = "Action Needed: Additional information was requested during document review.";
+            alert.textContent = "More information is needed. Respond in claim details.";
             container.appendChild(alert);
         }
 
         const stepper = document.createElement("div");
         stepper.className = "vicms-stepper";
         const activeIdx = steps.findIndex((s) => s.key === normalized);
+        // A request pauses the review. No linear stage is selected while awaiting a response.
+        if (activeIdx < 0) stepper.classList.add("is-paused");
+        stepper.setAttribute("role", "list");
+        stepper.setAttribute("aria-label", "Claim progress");
 
         steps.forEach((step, idx) => {
             const item = document.createElement("div");
             item.className = "vicms-step";
-            if (activeIdx !== -1) {
-                if (idx < activeIdx) item.classList.add("is-done");
-                else if (idx === activeIdx) item.classList.add("is-current");
+            item.setAttribute("role", "listitem");
+            if (idx < activeIdx) item.classList.add("is-done");
+            if (idx === activeIdx) {
+                item.classList.add("is-current");
+                item.setAttribute("aria-current", "step");
             }
             const label = document.createElement("span");
             label.textContent = step.label;
             const state = document.createElement("small");
             state.textContent =
-                activeIdx !== -1 && idx < activeIdx
+                idx < activeIdx
                     ? "Completed"
-                    : activeIdx !== -1 && idx === activeIdx
-                        ? "Current Stage"
-                        : "Pending";
+                    : idx === activeIdx
+                        ? "Current stage"
+                        : activeIdx < 0 ? "" : "Pending";
             item.append(label, state);
             stepper.appendChild(item);
         });
@@ -167,44 +174,46 @@
         const nameEl = document.getElementById("customerName");
         const avatarEl = document.getElementById("customerAvatar");
         if (nameEl) nameEl.textContent = name;
-        if (avatarEl) avatarEl.textContent = name.charAt(0).toUpperCase();
+        if (avatarEl) avatarEl.textContent = name.trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("").toUpperCase();
         const welcome = document.getElementById("welcomeName");
         if (welcome) welcome.textContent = name;
     }
 
+    // A restored history entry must not show a previous policyholder's page.
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted && sessionStorage.getItem("customerToken") !== token) {
+            window.location.reload();
+        }
+    });
+
     function wireMobileNav() {
-        const sidebar = document.querySelector(".dashboard-sidebar");
-        const topbar = document.querySelector(".dashboard-topbar");
-        if (!sidebar || !topbar) return;
+        const sidebar = document.getElementById("customerSidebar");
+        const toggle = document.getElementById("customerSidebarToggle");
+        if (!sidebar || !toggle || toggle.dataset.ready) return;
+        toggle.dataset.ready = "true";
+        const closeButton = document.getElementById("closeSidebar");
+        const backdrop = document.querySelector(".vicms-sidebar-backdrop");
+        const main = document.querySelector(".dashboard-main");
+        const small = window.matchMedia("(max-width: 960px)");
 
-        let toggle = document.getElementById("customerSidebarToggle");
-        if (!toggle) {
-            toggle = document.createElement("button");
-            toggle.id = "customerSidebarToggle";
-            toggle.type = "button";
-            toggle.className = "vicms-mobile-toggle";
-            toggle.setAttribute("aria-label", "Toggle navigation menu");
-            toggle.textContent = "☰";
-            topbar.prepend(toggle);
+        function setOpen(open) {
+            sidebar.classList.toggle("is-open", open);
+            backdrop.classList.toggle("is-open", open);
+            document.body.classList.toggle("menu-open", open);
+            toggle.setAttribute("aria-expanded", String(open));
+            main.inert = open;
+            document.querySelector(".skip").inert = open;
+            if (open) closeButton.focus();
+            else if (small.matches) toggle.focus();
         }
 
-        let backdrop = document.querySelector(".vicms-sidebar-backdrop");
-        if (!backdrop) {
-            backdrop = document.createElement("div");
-            backdrop.className = "vicms-sidebar-backdrop";
-            document.body.appendChild(backdrop);
-        }
-
-        const close = () => {
-            sidebar.classList.remove("is-open");
-            backdrop.classList.remove("is-open");
-        };
-
-        toggle.addEventListener("click", () => {
-            sidebar.classList.toggle("is-open");
-            backdrop.classList.toggle("is-open");
+        toggle.addEventListener("click", () => setOpen(true));
+        closeButton.addEventListener("click", () => setOpen(false));
+        backdrop.addEventListener("click", () => setOpen(false));
+        small.addEventListener("change", () => setOpen(false));
+        sidebar.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && sidebar.classList.contains("is-open")) setOpen(false);
         });
-        backdrop.addEventListener("click", close);
     }
 
     async function init() {
@@ -220,29 +229,60 @@
 
     function wireLogout() {
         const button = document.getElementById("customerLogoutButton");
-        if (button) button.addEventListener("click", logout);
+        const dialog = document.getElementById("logoutDialog");
+        if (!button || !dialog) return;
+        button.addEventListener("click", () => {
+            dialog.returnValue = "";
+            dialog.showModal();
+        });
+        dialog.addEventListener("close", () => {
+            if (dialog.returnValue === "logout") logout("signed-out");
+        });
     }
 
     function message(element, text, type = "") {
         if (!element) return;
         element.textContent = text;
-        element.className = `claim-message ${type}`.trim();
+        element.classList.remove("error", "success", "warning");
+        if (type) element.classList.add(type);
     }
 
     function setEmpty(parent, title, subtitle = "") {
         if (!parent) return;
+        // A details card keeps its heading when its data section is empty.
+        const titleNode = parent.querySelector(":scope > .customer-claim-heading");
         parent.replaceChildren();
+        if (titleNode) parent.appendChild(titleNode);
         const box = document.createElement("div");
         box.className = "vicms-empty-box";
         const strong = document.createElement("strong");
         strong.textContent = title;
-        box.appendChild(strong);
-        if (subtitle) {
+        box.append(icon("inbox"), strong);
+        if (subtitle && !title.startsWith("Unable to load")) {
             const p = document.createElement("p");
             p.textContent = subtitle;
             box.appendChild(p);
         }
+        if (title.startsWith("Unable to load")) {
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "customer-btn customer-btn-secondary";
+            retry.append(icon("refresh-cw"), "Try again");
+            retry.addEventListener("click", () => window.location.reload());
+            box.appendChild(retry);
+        }
         parent.appendChild(box);
+    }
+
+    function icon(name) {
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        const use = document.createElementNS(ns, "use");
+        svg.classList.add("icon");
+        svg.setAttribute("aria-hidden", "true");
+        use.setAttribute("href", "/customer/assets/icons.svg#" + name);
+        svg.append(use);
+        return svg;
     }
 
     function field(parent, label, value) {
@@ -260,6 +300,7 @@
     }
 
     window.CustomerApp = {
+        icon,
         api,
         init,
         logout,

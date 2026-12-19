@@ -32,26 +32,5 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
-    ui.el("daaLookupBtn").addEventListener("click", async () => {
-        const val = ui.el("daaLookupInput").value.trim();
-        const msg = ui.el("daaLookupMessage");
-        if (!val) return;
-        msg.textContent = "Running E1 MergeSort + BinarySearch...";
-        msg.className = "form-message";
-        try {
-            const res = await app.api(`/api/staff/claims/daa-lookup?claimId=${encodeURIComponent(val)}`);
-            if (res.daa.found && res.claim) {
-                msg.textContent = `Found ${res.claim.claim_number} (${res.claim.customer_name} · ${res.claim.status}) at sorted index ${res.daa.sortedIndex} in O(log n).`;
-                msg.classList.add("success");
-            } else {
-                msg.textContent = `Claim ID ${val} not found across ${res.daa.totalCount} sorted claim IDs.`;
-                msg.classList.add("error");
-            }
-        } catch (err) {
-            msg.textContent = err.message;
-            msg.classList.add("error");
-        }
-    });
-
     await loadDashboard();
 });

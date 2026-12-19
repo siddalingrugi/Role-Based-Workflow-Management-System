@@ -34,9 +34,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Populate profile
     ui.el("financeProfileName").textContent = user.full_name || "Finance Officer";
-    ui.el("financeProfileUsername").textContent = user.username || "—";
+    ui.el("financeProfileHeading").textContent = user.full_name || "Finance Officer";
+    ui.el("financeProfileInitial").textContent = (user.full_name || "F").trim().charAt(0).toUpperCase();
     ui.el("financeProfileId").textContent = user.staff_id || "—";
-    ui.el("financePaidOn").value = new Date().toISOString().slice(0, 10);
+    ui.el("financePaidOn").value = new Date().toLocaleDateString("en-CA");
 
     // Section Navigation
     const sectionTitles = {
@@ -60,14 +61,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         ui.el("financeBreadcrumb").textContent = `Staff Portal / Finance Officer / ${sectionTitles[target]}`;
     }
 
-    document.querySelectorAll("#financeNavigation a[data-section]").forEach((link) => {
-        link.addEventListener("click", (e) => {
-            e.preventDefault();
-            const sec = link.dataset.section;
-            history.replaceState(null, "", `#${sec}`);
-            activateSection(sec);
-        });
-    });
+
 
     let approvedClaims = [];
     let historyPage = 1;
@@ -78,6 +72,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const card = ui.el("selectedBalanceCard");
         const claim = approvedClaims.find((c) => String(c.claim_id) === String(selectedId));
         if (!claim) {
+            ui.el("financePayAmount").removeAttribute("max");
             card.hidden = true;
             ui.clear(card);
             return;
@@ -100,6 +95,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const body = ui.el("financeClaimsTable");
         const select = ui.el("financeClaimSelect");
         ui.clear(body);
+        const previous = select.value;
         ui.clear(select);
 
         const defaultOpt = document.createElement("option");
@@ -126,9 +122,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             select.appendChild(option);
         });
 
+        if (previous) select.value = previous;
+        updateSelectedBalancePreview();
         if (!filtered.length) {
             ui.emptyRow(body, 9, "No approved claims with an outstanding balance match your filter.");
-            ui.el("financeClaimsMessage").textContent = "Claims appear here once a Claims Officer transitions them to APPROVED.";
+            ui.el("financeClaimsMessage").textContent = "Only approved claims with an outstanding balance are listed.";
             return;
         }
 
@@ -153,8 +151,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             payBtn.className = "table-action-button is-primary";
             payBtn.textContent = "Pay";
             payBtn.addEventListener("click", () => {
-                activateSection("record-payment");
-                history.replaceState(null, "", "#record-payment");
+                location.hash = "#record-payment";
+                ui.el("financePaymentForm").reset();
+                ui.el("financePaidOn").value = new Date().toLocaleDateString("en-CA");
+                ui.el("financeConfirmationBox").hidden = true;
+                ui.el("financePaymentMessage").textContent = "";
                 select.value = String(claim.claim_id);
                 ui.el("financePayAmount").value = Number(claim.outstanding_amount || 0).toFixed(2);
                 ui.el("financePayee").value = "policyholder";
@@ -172,7 +173,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
+    let historyVersion = 0;
     async function loadPaymentHistory() {
+        const version = ++historyVersion;
         const params = new URLSearchParams({
             page: historyPage,
             limit: 25,
@@ -180,6 +183,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             method: ui.el("financeMethodFilter").value
         });
         const data = await api(`/api/finance/reimbursements?${params.toString()}`);
+        if (version !== historyVersion) return;
         const body = ui.el("financePaymentsTable");
         ui.clear(body);
 
@@ -213,8 +217,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     async function loadClaimPaymentDetails(claimId) {
-        activateSection("claim-payment-details");
-        history.replaceState(null, "", "#claim-payment-details");
+        const route = "#claim-payment-details?id=" + encodeURIComponent(claimId);
+        if (!/^[1-9]\d*$/.test(String(claimId))) return;
+        if (location.hash !== route) {
+            location.hash = route;
+            return;
+        }
         ui.el("financeDetailClaimId").value = claimId;
 
         const host = ui.el("financeDetailContainer");
@@ -222,6 +230,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         try {
             const data = await api(`/api/finance/claims/${encodeURIComponent(claimId)}`);
+            if (location.hash !== route) return;
             const { claim, payments, assessment } = data;
             ui.clear(host);
 
@@ -288,7 +297,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 host.appendChild(wrap);
             }
         } catch (err) {
-            host.innerHTML = `<div class="vicms-alert is-error">${err.message}</div>`;
+            host.textContent = err.message;
         }
     }
 
@@ -325,7 +334,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         await loadPaymentHistory();
     }
 
-    ui.el("financeClaimSelect").addEventListener("change", updateSelectedBalancePreview);
+    ui.el("financeClaimSelect").addEventListener("change", () => {
+        ui.el("financeConfirmationBox").hidden = true;
+        ui.el("financePaymentMessage").textContent = "";
+        ui.el("financePayAmount").value = "";
+        updateSelectedBalancePreview();
+    });
     ui.el("financeClaimSearch").addEventListener("input", renderApprovedClaims);
     ui.el("financeClaimStatusFilter").addEventListener("change", renderApprovedClaims);
     ui.el("financeRefreshButton").addEventListener("click", () => loadAllData().catch(showError));
@@ -355,29 +369,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     ui.el("financeLoadDetailBtn").addEventListener("click", () => {
         const id = ui.el("financeDetailClaimId").value.trim();
-        if (id) loadClaimPaymentDetails(id);
-    });
-
-    ui.el("financeDaaLookupBtn").addEventListener("click", async () => {
-        const id = ui.el("financeDetailClaimId").value.trim();
-        const msg = ui.el("financeDaaMsg");
-        if (!id) return;
-        msg.textContent = "Running E1 Merge Sort + Binary Search across finance-eligible claims...";
-        msg.className = "form-message";
-        try {
-            const res = await api(`/api/finance/claims/daa-lookup?claimId=${encodeURIComponent(id)}`);
-            if (res.daa.found && res.claim) {
-                msg.textContent = `Claim ${res.claim.claim_number} (${res.claim.workflow_status}) verified at sorted index ${res.daa.sortedIndex} across ${res.daa.totalCount} finance claims. Outstanding: ${ui.formatCurrency(res.claim.outstanding_amount)}.`;
-                msg.classList.add("success");
-                loadClaimPaymentDetails(id);
-            } else {
-                msg.textContent = `Claim ID ${id} is not in APPROVED / REIMBURSEMENT_RECORDED / CLOSED finance records (${res.daa.totalCount} sorted IDs checked).`;
-                msg.classList.add("error");
-            }
-        } catch (err) {
-            msg.textContent = err.message;
-            msg.classList.add("error");
-        }
+        if (ui.validClaimId(ui.el("financeDetailClaimId"))) loadClaimPaymentDetails(id);
     });
 
     ui.el("financePaymentForm").addEventListener("submit", async (event) => {
@@ -398,8 +390,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             return;
         }
 
+        if (!await ui.confirm(`Record ${ui.formatCurrency(values.amount)} for claim #${claimId} by ${values.method.replaceAll("_", " ")} to ${values.payee.replaceAll("_", " ")}?`)) return;
         button.disabled = true;
-        message.textContent = "Processing payment transaction...";
+        message.textContent = "Recording payment…";
         message.className = "form-message";
 
         try {
@@ -415,8 +408,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             confirmBox.textContent = `Payment #${result.payment_id} confirmed · Paid ${ui.formatCurrency(result.amount)} via ${String(result.method).replaceAll("_", " ")} · Cumulative Paid: ${ui.formatCurrency(result.paid_total)} · Remaining Balance: ${ui.formatCurrency(result.outstanding_amount)} · Status: ${result.workflow_status}`;
 
             form.reset();
-            ui.el("financePaidOn").value = new Date().toISOString().slice(0, 10);
-            await loadAllData();
+            ui.el("financePaidOn").value = new Date().toLocaleDateString("en-CA");
+            await loadAllData().catch(showError);
         } catch (error) {
             message.textContent = error.message;
             message.classList.add("error");
@@ -430,8 +423,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         ui.el("financeDataMessage").textContent = error.message;
     }
 
-    const hashSection = location.hash ? location.hash.slice(1) : "finance-overview";
-    activateSection(hashSection);
+    ui.routeSections(sectionTitles, "finance-overview", activateSection, "claim-payment-details", loadClaimPaymentDetails);
     try {
         await loadAllData();
     } catch (error) {

@@ -37,6 +37,20 @@ const complexityData = {
         applicationUsage: "Prepares sorted Claim IDs prior to Binary Search and sorts claim/payment lists when sortBy is requested."
     },
 
+    quickSort: {
+        name: "Quick Sort",
+        purpose: "Sort numeric Claim IDs and claim/payment/assessment records using partitioning.",
+        input: "Array of numeric Claim IDs or array of record objects with a key selector and sort direction.",
+        output: "New sorted array in ascending or descending order.",
+        bestCaseTime: "O(n log n)",
+        averageCaseTime: "O(n log n)",
+        worstCaseTime: "O(n^2)",
+        timeComplexity: "O(n log n) average, O(n^2) worst case",
+        spaceComplexity: "O(n)",
+        explanation: "Partitions the array around a pivot and sorts the resulting partitions.",
+        applicationUsage: "Provides an alternative sorting algorithm for Claim IDs and claim/payment/assessment records."
+    },
+
     dfs: {
         name: "Directed Graph - DFS",
         purpose: "Traverse reachable downstream claim workflow stages from a given workflow state.",

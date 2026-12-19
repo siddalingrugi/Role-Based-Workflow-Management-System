@@ -2,6 +2,19 @@ const form = document.getElementById("customerLoginForm");
 const message = document.getElementById("customerLoginMessage");
 const button = document.getElementById("customerLoginButton");
 
+const buttonLabel = button.querySelector("span");
+const notice = new URLSearchParams(location.search).get("notice");
+if (notice && !sessionStorage.getItem("customerToken")) {
+    if (notice === "signed-out") {
+        message.textContent = "You’ve signed out successfully.";
+        message.classList.add("success");
+    } else if (notice === "expired") {
+        message.textContent = "Your session has ended. Please sign in again.";
+        message.classList.add("warning");
+    }
+    history.replaceState(null, "", location.pathname);
+}
+
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
     message.textContent = "";
@@ -12,13 +25,16 @@ form.addEventListener("submit", async (event) => {
     const policyholderIdNum = Number(policyholderIdRaw);
 
     if (!Number.isInteger(policyholderIdNum) || policyholderIdNum <= 0 || !dateOfBirth) {
-        message.textContent = "Enter a valid numeric Policyholder ID and Date of Birth.";
+        message.textContent = "Enter a valid numeric policyholder ID and your date of birth.";
         message.classList.add("error");
+        const invalidId = !Number.isInteger(policyholderIdNum) || policyholderIdNum <= 0;
+        document.getElementById(invalidId ? "policyholderId" : "dateOfBirth").focus();
         return;
     }
 
     button.disabled = true;
-    button.textContent = "Verifying...";
+    buttonLabel.textContent = "Verifying…";
+    button.setAttribute("aria-busy", "true");
 
     try {
         const response = await fetch("/api/customer/verify", {
@@ -45,6 +61,7 @@ form.addEventListener("submit", async (event) => {
         message.classList.add("error");
     } finally {
         button.disabled = false;
-        button.innerHTML = "Verify &amp; Open Dashboard <span>→</span>";
+        buttonLabel.textContent = "Verify and sign in";
+        button.removeAttribute("aria-busy");
     }
 });

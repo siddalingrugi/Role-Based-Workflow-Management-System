@@ -1,3 +1,16 @@
+17 December 2026 | Verified distribution
+- Retained the repaired staff navigation, shared staff styling, profile fixes and payment confirmation.
+- Guarded against late list responses and retried data loads on admin navigation.
+- Added a visible session retry and validated claim detail IDs.
+- Cleared previous payment fields when opening a different payout and rejected invalid monetary precision.
+- Added API body errors and disabled API response caching.
+- Added read-only installation checks and isolated tests for customer filing and payment validation.
+- Updated Windows setup and the existing four-account inventory.
+- Excluded private configuration, installed dependencies, runtime output and backups from release packaging.
+- Preserved Customer Portal files, SQL operations, E1 and E3.
+- See VICMS-Report.md for the distinction between isolated checks and live acceptance.
+
+Earlier implementation notes
 VEHICLE INSURANCE CLAIM MANAGEMENT SYSTEM — UPDATED IMPLEMENTATION
 
 - Unified customer/staff entry experience and responsive staff portal styling.

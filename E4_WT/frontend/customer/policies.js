@@ -15,7 +15,7 @@ function renderPolicies(items) {
             "No matching policies found",
             "Adjust your search term or status filter."
         );
-        app.message(message, "0 policy record(s) matched.");
+        app.message(message, "");
         return;
     }
 
@@ -25,9 +25,9 @@ function renderPolicies(items) {
 
         const heading = document.createElement("div");
         heading.className = "customer-claim-heading";
-        const title = document.createElement("h3");
+        const title = document.createElement("h2");
         title.textContent = p.policy_number;
-        heading.append(title, app.statusBadge(p.status));
+        heading.append(app.icon("shield-check"), title, app.statusBadge(p.status));
 
         const grid = document.createElement("div");
         grid.className = "customer-claim-details";
@@ -46,7 +46,7 @@ function renderPolicies(items) {
             const fileLink = document.createElement("a");
             fileLink.className = "customer-btn";
             fileLink.href = `/customer/claims/new?policyId=${encodeURIComponent(p.policy_id)}`;
-            fileLink.textContent = "File Claim on This Policy";
+            fileLink.textContent = "File a claim";
             actions.appendChild(fileLink);
         }
 
@@ -55,7 +55,7 @@ function renderPolicies(items) {
         container.appendChild(card);
     });
 
-    app.message(message, `${items.length} policy record(s) found.`, "success");
+    app.message(message, `${items.length} ${items.length === 1 ? "policy" : "policies"}`);
 }
 
 function applyFilters() {

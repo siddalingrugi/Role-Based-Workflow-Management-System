@@ -1,115 +1,284 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Submit Claim | VICMS</title>
-    <link rel="stylesheet" href="/css/vicms-theme.css">
-    <link rel="stylesheet" href="/customer/customer.css">
-</head>
-<body class="dashboard-page">
-    <div class="dashboard-layout">
-        <aside class="dashboard-sidebar">
-            <a href="/customer" class="dashboard-brand">
-                <span class="brand-icon">V</span>
-                <span>VICMS<br>CUSTOMER</span>
-            </a>
-            <p class="sidebar-label">CUSTOMER MENU</p>
-            <nav class="sidebar-nav">
-                <a href="/customer/dashboard"><span>▦</span> Dashboard</a>
-                <a href="/customer/profile"><span>♙</span> My Profile</a>
-                <a href="/customer/policies"><span>📄</span> My Policies</a>
-                <a href="/customer/vehicles"><span>🚘</span> My Vehicles</a>
-                <a href="/customer/claims/new" class="active"><span>＋</span> Submit Claim</a>
-                <a href="/customer/claims"><span>▤</span> My Claims</a>
-                <a href="/customer/track"><span>⌕</span> Track Claim</a>
-                <a href="/customer/payments"><span>₹</span> Payment History</a>
-            </nav>
-            <div class="sidebar-bottom">
-                <button type="button" id="customerLogoutButton"><span>↪</span> Logout</button>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>New claim | VICMS Customer Portal</title>
+        <link rel="preload" href="/customer/assets/inter.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="stylesheet" href="/css/vicms-theme.css" />
+        <link rel="stylesheet" href="/customer/customer.css" />
+    </head>
+    <body class="dashboard-page submit-claim">
+        <a class="skip" href="#main">Skip to content</a>
+        <div class="dashboard-layout">
+            <aside id="customerSidebar" class="dashboard-sidebar" aria-label="Customer menu">
+                <div class="side-head">
+                    <a class="brand" href="/customer">
+                        <svg viewBox="0 0 40 44" width="38" height="42" aria-hidden="true">
+                            <path fill="currentColor" d="M20 1 38 8v11c0 11-8 19-18 24C10 38 2 30 2 19V8Z" />
+                            <path fill="#0f9d94" d="M20 1 38 8v11c0 11-8 19-18 24Z" />
+                            <path
+                                d="m11 19 7 7 12-13"
+                                fill="none"
+                                stroke="#fff"
+                                stroke-width="4"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                        <span>
+                            VICMS
+                            <small>Customer Portal</small>
+                        </span>
+                    </a>
+                    <button type="button" class="icon-button" id="closeSidebar" aria-label="Close menu">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#x"></use>
+                        </svg>
+                    </button>
+                </div>
+                <nav class="sidebar-nav" aria-label="Customer account">
+                    <p class="sidebar-label">Overview</p>
+                    <a href="/customer/dashboard">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#layout-dashboard"></use>
+                        </svg>
+                        Dashboard
+                    </a>
+                    <a href="/customer/policies">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#shield-check"></use>
+                        </svg>
+                        My policies
+                    </a>
+                    <a href="/customer/vehicles">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#car-front"></use>
+                        </svg>
+                        My vehicles
+                    </a>
+                    <p class="sidebar-label">Claims</p>
+                    <a href="/customer/claims">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#files"></use>
+                        </svg>
+                        My claims
+                    </a>
+                    <a href="/customer/claims/new" class="active" aria-current="page">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#file-plus-2"></use>
+                        </svg>
+                        New claim
+                    </a>
+                    <a href="/customer/track">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#route"></use>
+                        </svg>
+                        Track claim
+                    </a>
+                    <a href="/customer/payments">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#wallet"></use>
+                        </svg>
+                        Payments
+                    </a>
+                    <p class="sidebar-label">Account</p>
+                    <a href="/customer/profile">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#user-round"></use>
+                        </svg>
+                        My profile
+                    </a>
+                </nav>
+                <div class="sidebar-bottom">
+                    <button type="button" id="customerLogoutButton" aria-haspopup="dialog">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#log-out"></use>
+                        </svg>
+                        Log out
+                    </button>
+                </div>
+            </aside>
+            <div class="vicms-sidebar-backdrop" aria-hidden="true"></div>
+            <div class="dashboard-main">
+                <header class="dashboard-topbar">
+                    <button
+                        type="button"
+                        id="customerSidebarToggle"
+                        class="icon-button"
+                        aria-label="Open menu"
+                        aria-controls="customerSidebar"
+                        aria-expanded="false"
+                    >
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#menu"></use>
+                        </svg>
+                    </button>
+                    <div class="crumb">
+                        <a href="/customer">Customer Portal</a>
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#chevron-right"></use>
+                        </svg>
+                        <strong>New claim</strong>
+                    </div>
+                    <a class="dashboard-user" href="/customer/profile">
+                        <span class="sr-only">My profile</span>
+                        <span class="avatar" id="customerAvatar">C</span>
+                        <span class="user-text">
+                            <strong id="customerName">Customer</strong>
+                            <small>Policyholder</small>
+                        </span>
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#chevron-right"></use>
+                        </svg>
+                    </a>
+                </header>
+                <main class="dashboard-content" id="main">
+                    <div class="titlebar">
+                        <div>
+                            <h1>New claim</h1>
+                            <p>Report an incident under an active policy. Fields marked * are required.</p>
+                        </div>
+                    </div>
+                    <div class="filing-layout">
+                        <form id="claimForm" class="panel" novalidate>
+                            <fieldset>
+                                <legend>
+                                    <svg class="icon" aria-hidden="true">
+                                        <use href="/customer/assets/icons.svg#shield-check"></use>
+                                    </svg>
+                                    Policy and vehicle
+                                </legend>
+                                <div class="claim-form-group">
+                                    <label for="policyId">Insurance policy *</label>
+                                    <select
+                                        id="policyId"
+                                        name="policy_id"
+                                        aria-describedby="policyCoverageHint"
+                                        required
+                                    >
+                                        <option value="">Loading policies...</option>
+                                    </select>
+                                    <small id="policyCoverageHint">
+                                        Select a policy to see coverage period and vehicle details.
+                                    </small>
+                                </div>
+                                <div class="claim-form-group">
+                                    <label for="vehicleInfo">Insured vehicle</label>
+                                    <textarea
+                                        id="vehicleInfo"
+                                        rows="2"
+                                        readonly
+                                        placeholder="Select a policy"
+                                    ></textarea>
+                                </div>
+                            </fieldset>
+                            <fieldset>
+                                <legend>
+                                    <svg class="icon" aria-hidden="true">
+                                        <use href="/customer/assets/icons.svg#file-pen-line"></use>
+                                    </svg>
+                                    Incident details
+                                </legend>
+                                <div class="field-grid">
+                                    <div class="claim-form-group">
+                                        <label for="incidentDate">Incident date *</label>
+                                        <input id="incidentDate" name="loss_date" type="date" required />
+                                    </div>
+                                    <div class="claim-form-group">
+                                        <label for="lossState">Incident state code *</label>
+                                        <input
+                                            id="lossState"
+                                            name="loss_state"
+                                            type="text"
+                                            maxlength="10"
+                                            required
+                                            placeholder="e.g. WA, CA, TX"
+                                        />
+                                    </div>
+                                    <div class="claim-form-group">
+                                        <label for="peril">Incident type *</label>
+                                        <select id="peril" name="peril" required>
+                                            <option value="">Select incident type</option>
+                                            <option value="animal">Animal</option>
+                                            <option value="collision">Collision</option>
+                                            <option value="fire">Fire</option>
+                                            <option value="flood">Flood</option>
+                                            <option value="glass">Glass</option>
+                                            <option value="hail">Hail</option>
+                                            <option value="theft">Theft</option>
+                                            <option value="vandalism">Vandalism</option>
+                                        </select>
+                                    </div>
+                                    <div class="claim-form-group">
+                                        <label for="claimedAmount">Claim amount (₹) *</label>
+                                        <input
+                                            id="claimedAmount"
+                                            name="claim_amount"
+                                            type="number"
+                                            min="0.01"
+                                            max="9999999999.99"
+                                            step="0.01"
+                                            placeholder="Enter amount"
+                                            required
+                                        />
+                                    </div>
+                                </div>
+                            </fieldset>
+                            <p id="claimMessage" class="claim-message" role="status" aria-live="polite"></p>
+                            <div id="submittedClaimActions"></div>
+                            <div class="actions">
+                                <button type="submit" class="customer-btn" id="submitClaimButton">
+                                    Submit claim
+                                </button>
+                                <a class="customer-btn customer-btn-secondary" href="/customer/claims">
+                                    Cancel
+                                </a>
+                            </div>
+                        </form>
+                        <aside class="panel filing-help">
+                            <span class="tile teal">
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="/customer/assets/icons.svg#clipboard-check"></use>
+                                </svg>
+                            </span>
+                            <h2>Before you submit</h2>
+                            <ul>
+                                <li>Check the vehicle and policy number.</li>
+                                <li>Use an incident date within your cover period.</li>
+                                <li>Confirm the state code and amount in rupees.</li>
+                            </ul>
+                            <p>
+                                File uploads are unavailable here. Keep your supporting documents for the
+                                review.
+                            </p>
+                            <a class="text-link" href="/customer/policies">
+                                Review my policies
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="/customer/assets/icons.svg#arrow-right"></use>
+                                </svg>
+                            </a>
+                        </aside>
+                    </div>
+                </main>
             </div>
-        </aside>
-
-        <main class="dashboard-main">
-            <header class="dashboard-topbar">
-                <div>
-                    <p class="dashboard-breadcrumb">Customer Portal / Submit Claim</p>
-                    <h2>Submit Insurance Claim</h2>
-                </div>
-                <div class="dashboard-user">
-                    <div class="user-avatar" id="customerAvatar">C</div>
-                    <div>
-                        <strong id="customerName">Customer</strong>
-                        <p>Policyholder</p>
-                    </div>
-                </div>
-            </header>
-
-            <section class="dashboard-content">
-                <div class="claim-form-card">
-                    <div class="dashboard-section-heading">
-                        <h2>Claim Filing Form</h2>
-                        <p>Only active policies currently within their coverage period are eligible for claim filing.</p>
-                    </div>
-
-                    <form id="claimForm" novalidate>
-                        <div class="claim-form-group">
-                            <label for="policyId">Insurance Policy *</label>
-                            <select id="policyId" name="policy_id" required>
-                                <option value="">Loading policies...</option>
-                            </select>
-                            <small id="policyCoverageHint">Select a policy to see coverage period and vehicle details.</small>
-                        </div>
-
-                        <div class="claim-form-group">
-                            <label for="vehicleInfo">Insured Vehicle</label>
-                            <input id="vehicleInfo" type="text" readonly placeholder="Select an insurance policy">
-                        </div>
-
-                        <div class="claim-form-group">
-                            <label for="incidentDate">Loss / Incident Date *</label>
-                            <input id="incidentDate" name="loss_date" type="date" required>
-                        </div>
-
-                        <div class="claim-form-group">
-                            <label for="lossState">Loss State Code *</label>
-                            <input id="lossState" name="loss_state" type="text" maxlength="10" required placeholder="e.g. WA, CA, TX">
-                        </div>
-
-                        <div class="claim-form-group">
-                            <label for="peril">Incident Peril *</label>
-                            <select id="peril" name="peril" required>
-                                <option value="">Select incident type</option>
-                                <option value="animal">Animal</option>
-                                <option value="collision">Collision</option>
-                                <option value="fire">Fire</option>
-                                <option value="flood">Flood</option>
-                                <option value="glass">Glass</option>
-                                <option value="hail">Hail</option>
-                                <option value="theft">Theft</option>
-                                <option value="vandalism">Vandalism</option>
-                            </select>
-                        </div>
-
-                        <div class="claim-form-group">
-                            <label for="claimedAmount">Claim Amount (₹) *</label>
-                            <input id="claimedAmount" name="claim_amount" type="number" min="0.01" max="9999999999.99" step="0.01" placeholder="Enter claimed amount" required>
-                        </div>
-
-                        <div class="vicms-alert is-info">
-                            Note: Supporting document file uploads are not enabled because the verified <code>kaggle_auto_insurance_db</code> database does not include a <code>CLAIM_DOCUMENTS</code> table.
-                        </div>
-
-                        <p id="claimMessage" class="claim-message" role="status" aria-live="polite"></p>
-                        <div id="submittedClaimActions" style="margin-bottom:14px;"></div>
-
-                        <button type="submit" id="submitClaimButton" class="claim-submit-button">Submit Claim</button>
-                    </form>
-                </div>
-            </section>
-        </main>
-    </div>
-    <script src="/customer/customer-common.js"></script>
-    <script src="/customer/submit-claim.js"></script>
-</body>
+        </div>
+        <dialog id="logoutDialog" aria-labelledby="logoutTitle" aria-describedby="logoutNote">
+            <span class="tile red">
+                <svg class="icon" aria-hidden="true">
+                    <use href="/customer/assets/icons.svg#log-out"></use>
+                </svg>
+            </span>
+            <h2 id="logoutTitle">Log out of VICMS?</h2>
+            <p id="logoutNote">You’ll return to sign-in. Any unsaved changes will be lost.</p>
+            <form method="dialog" class="actions">
+                <button class="customer-btn customer-btn-secondary" value="cancel" autofocus>
+                    Stay signed in
+                </button>
+                <button class="customer-btn danger" value="logout">Log out</button>
+            </form>
+        </dialog>
+        <script src="/customer/customer-common.js"></script>
+        <script src="/customer/submit-claim.js"></script>
+    </body>
 </html>

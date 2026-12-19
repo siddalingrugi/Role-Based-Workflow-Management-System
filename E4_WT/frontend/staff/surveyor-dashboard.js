@@ -18,9 +18,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Profile
     ui.el("profileStaffId").textContent = staff.staff_id ?? "—";
     ui.el("profileStaffName").textContent = staff.full_name || "—";
-    ui.el("profileStaffUsername").textContent = staff.username || "—";
-    ui.el("profileStaffRole").textContent = String(staff.role || "SURVEYOR").replaceAll("_", " ");
-    ui.el("profileAccountStatus").textContent = "Active";
+    ui.el("profileHeadingName").textContent = staff.full_name || "Surveyor";
+    ui.el("profileInitial").textContent = (staff.full_name || "S").trim().charAt(0).toUpperCase();
     ui.el("assessmentDate").value = new Date().toLocaleDateString("en-CA");
 
     const pageTitles = {
@@ -44,18 +43,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         ui.el("pageHeading").textContent = pageTitles[target];
         ui.el("surveyorBreadcrumb").textContent = `Staff Portal / Surveyor / ${pageTitles[target]}`;
 
-        if (target === "assignedClaims" || target === "pendingAssessments") loadClaims();
+        if (target === "assignedClaims" || target === "pendingAssessments") {
+            claimsPage = 1;
+            loadClaims();
+        }
         if (target === "assessmentHistory") loadHistory();
     }
 
-    document.querySelectorAll("[data-section]").forEach((link) => {
-        link.addEventListener("click", (event) => {
-            event.preventDefault();
-            const sectionId = link.dataset.section;
-            history.replaceState(null, "", `#${sectionId}`);
-            showSection(sectionId);
-        });
-    });
+
 
     async function api(url, options = {}) {
         const response = await fetch(url, {
@@ -93,8 +88,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function openSubmitForClaim(claim) {
-        showSection("submitAssessment");
-        history.replaceState(null, "", "#submitAssessment");
+        location.hash = "#submitAssessment";
+        if (ui.el("assessmentClaimId").value !== String(claim.claim_id)) ui.el("assessmentForm").reset();
         ui.el("assessmentClaimId").value = claim.claim_id;
         ui.el("selectedClaimInfo").textContent = `Submitting assessment for ${claim.claim_number} (${claim.customer_name})`;
         ui.el("assessmentDate").value = new Date().toLocaleDateString("en-CA");
@@ -118,8 +113,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     async function loadClaimDetails(claimId) {
-        showSection("assessmentDetails");
-        history.replaceState(null, "", "#assessmentDetails");
+        const route = "#assessmentDetails?id=" + encodeURIComponent(claimId);
+        if (!/^[1-9]\d*$/.test(String(claimId))) return;
+        if (location.hash !== route) {
+            location.hash = route;
+            return;
+        }
         ui.el("surveyorDetailClaimId").value = claimId;
 
         const host = ui.el("surveyorDetailContainer");
@@ -127,6 +126,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         try {
             const data = await api(`/api/staff/surveyor/claims/${encodeURIComponent(claimId)}`);
+            if (location.hash !== route) return;
             const { claim, assessment } = data;
             ui.clear(host);
 
@@ -178,22 +178,25 @@ document.addEventListener("DOMContentLoaded", async () => {
                 );
             }
         } catch (err) {
-            host.innerHTML = `<div class="vicms-alert is-error">${err.message}</div>`;
+            host.textContent = err.message;
         }
     }
 
+    let claimsVersion = 0;
     async function loadClaims() {
+        const version = ++claimsVersion;
         const pendingContainer = ui.el("pendingClaimsContainer");
         const assignedBody = ui.el("assignedClaimsTable");
         pendingContainer.textContent = "Loading investigation claims...";
         ui.emptyRow(assignedBody, 8, "Loading assigned claims...");
 
         try {
-            const search = ui.el("assignedSearch") ? ui.el("assignedSearch").value.trim() : "";
+            const search = !ui.el("assignedClaims").hidden ? ui.el("assignedSearch").value.trim() : "";
             const result = await api(
                 `/api/staff/surveyor/claims?page=${claimsPage}&limit=${PAGE_SIZE}&search=${encodeURIComponent(search)}`
             );
 
+            if (version !== claimsVersion) return;
             claimsTotalPages = Math.max(1, result.totalPages || 1);
             ui.el("claimsPageInfo").textContent = `Page ${claimsPage} of ${claimsTotalPages}`;
             ui.el("assignedPageInfo").textContent = `Page ${claimsPage} of ${claimsTotalPages} · ${result.count} records`;
@@ -233,6 +236,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const btnGroup = document.createElement("div");
                 btnGroup.className = "staff-inline-actions";
                 const assessBtn = document.createElement("button");
+                assessBtn.className = "staff-primary-button";
                 assessBtn.type = "button";
                 assessBtn.textContent = "Assess Claim";
                 assessBtn.addEventListener("click", () => openSubmitForClaim(claim));
@@ -273,12 +277,15 @@ document.addEventListener("DOMContentLoaded", async () => {
                 actCell.appendChild(tBtns);
             });
         } catch (error) {
+            if (version !== claimsVersion) return;
             pendingContainer.textContent = error.message;
             ui.emptyRow(assignedBody, 8, error.message);
         }
     }
 
+    let historyVersion = 0;
     async function loadHistory() {
+        const version = ++historyVersion;
         const historyContainer = ui.el("assessmentHistoryContainer");
         historyContainer.textContent = "Loading assessment history...";
 
@@ -288,6 +295,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 `/api/staff/surveyor/assessments?page=${historyPage}&limit=${PAGE_SIZE}&search=${encodeURIComponent(search)}`
             );
 
+            if (version !== historyVersion) return;
             historyTotalPages = Math.max(1, result.totalPages || 1);
             ui.el("historyPageInfo").textContent = `Page ${historyPage} of ${historyTotalPages}`;
             ui.el("previousHistoryPage").disabled = historyPage <= 1;
@@ -326,10 +334,17 @@ document.addEventListener("DOMContentLoaded", async () => {
                 historyContainer.appendChild(card);
             });
         } catch (error) {
+            if (version !== historyVersion) return;
             historyContainer.textContent = error.message;
         }
     }
 
+    function clearClaimContext() {
+        ui.el("submitClaimContext").hidden = true;
+        ui.el("selectedClaimInfo").textContent = "Select a pending claim or enter its ID below.";
+    }
+    ui.el("assessmentClaimId").addEventListener("input", clearClaimContext);
+    ui.el("cancelAssessmentButton").addEventListener("click", clearClaimContext);
     ui.el("cancelAssessmentButton").addEventListener("click", () => {
         ui.el("assessmentForm").reset();
         ui.el("assessmentDate").value = new Date().toLocaleDateString("en-CA");
@@ -373,7 +388,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             ui.el("submitClaimContext").hidden = true;
             claimsPage = 1;
             historyPage = 1;
-            await Promise.all([loadOverview(), loadClaims(), loadHistory()]);
+            clearClaimContext();
+            await loadOverview().catch(error => { ui.el("surveyError").textContent = error.message; });
         } catch (error) {
             message.textContent = error.message;
             message.className = "form-message error";
@@ -385,29 +401,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     ui.el("surveyorLoadDetailBtn").addEventListener("click", () => {
         const val = ui.el("surveyorDetailClaimId").value.trim();
-        if (val) loadClaimDetails(val);
-    });
-
-    ui.el("surveyorDaaLookupBtn").addEventListener("click", async () => {
-        const val = ui.el("surveyorDetailClaimId").value.trim();
-        const msg = ui.el("surveyorDaaMsg");
-        if (!val) return;
-        msg.textContent = "Running E1 Merge Sort + Binary Search across survey claims...";
-        msg.className = "form-message";
-        try {
-            const res = await api(`/api/staff/surveyor/claims/daa-lookup?claimId=${encodeURIComponent(val)}`);
-            if (res.daa.found && res.claim) {
-                msg.textContent = `Claim ${res.claim.claim_number} (${res.claim.workflow_status}) found at sorted index ${res.daa.sortedIndex} across ${res.daa.totalCount} survey claims.`;
-                msg.classList.add("success");
-                loadClaimDetails(val);
-            } else {
-                msg.textContent = `Claim ID ${val} is not in ASSESSMENT_PENDING or ASSESSED queue (${res.daa.totalCount} sorted IDs checked).`;
-                msg.classList.add("error");
-            }
-        } catch (err) {
-            msg.textContent = err.message;
-            msg.classList.add("error");
-        }
+        if (ui.validClaimId(ui.el("surveyorDetailClaimId"))) loadClaimDetails(val);
     });
 
     let assignTimer, histTimer;
@@ -432,7 +426,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     ui.el("previousHistoryPage").addEventListener("click", () => { if (historyPage > 1) { historyPage--; loadHistory(); } });
     ui.el("nextHistoryPage").addEventListener("click", () => { if (historyPage < historyTotalPages) { historyPage++; loadHistory(); } });
 
-    const initialSection = location.hash ? location.hash.slice(1) : "dashboard";
-    showSection(initialSection);
-    await Promise.all([loadOverview(), loadClaims(), loadHistory()]);
+    ui.routeSections(pageTitles, "dashboard", showSection, "assessmentDetails", loadClaimDetails);
+    try {
+        await loadOverview();
+    } catch (error) {
+        ui.el("surveyError").textContent = error.message;
+    }
 });

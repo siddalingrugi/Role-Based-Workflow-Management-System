@@ -1,58 +1,34 @@
-# Vehicle Insurance Claim Management System — Implementation Handover
+# VICMS handover · 17 December 2026
 
-## Verified application database
+## Existing staff accounts
 
-The configured database is `kaggle_auto_insurance_db`. The verified tables are:
+The owner reported the following active accounts. The read-only local checker compares these details with MySQL. No passwords are included. Do not bootstrap, recreate or reset these accounts during setup.
 
-- `policyholders`
-- `staff_accounts`
-- `policies`
-- `vehicles`
-- `claims`
-- `assessments`
-- `claim_payments`
-- `audit_history`
+| ID | Username | Role | Status |
+|---|---|---|---|
+| 1 | claims.officer | CLAIMS_OFFICER | Active |
+| 2 | surveyor | SURVEYOR | Active |
+| 3 | finance.officer | FINANCE_OFFICER | Active |
+| 4 | admin | ADMIN | Active |
 
-The implementation in this package targets those tables and their verified columns. It does not run or require the separate E2 `vehicle_insurance_db` schema. Existing SQL schema, seed files and records are preserved.
+## Live acceptance steps
 
-## Staff authentication
+Follow README.md first. Use the live installation for authorized read-only checks. Perform all changes below on an authorized disposable test copy with separate configuration. Keep browser headers, tokens and policyholder details private.
 
-Staff authentication uses `staff_accounts.username`, `password_hash`, `staff_role`, and `account_status`. Supported roles are `CLAIMS_OFFICER`, `SURVEYOR`, `FINANCE_OFFICER`, and `ADMIN`. Existing Claims Officer and Surveyor accounts remain unchanged.
+1. Run the local check. Sign in to each department with its existing credentials. Check the name and ID on Profile, then refresh, use Back and Forward and sign out. Opening a protected page after logout must return to login. Confirm another role cannot read protected data.
+2. Use the browser Network tab. Compare the displayed values with the JSON responses for /api/staff/claims, /api/staff/surveyor/overview, /api/finance/overview and /api/admin/overview. Check an empty search and a populated search, filters and the last page. Compare totals to MySQL using a read-only connection with the same filters.
+3. In Administrator, inspect a policyholder, policy, vehicle and claim. Confirm assessments, payments and audit rows refer to the selected case. On the test copy only, create a disposable employee and disable it. Verify sign-in is denied, self-deactivation is disabled and simultaneous administrator changes preserve an active administrator.
+4. Sign in to Customer with a test policyholder ID and date of birth. Check profile, vehicles and coverage dates. Submit a claim for an eligible policy, keep the returned number and track it. Check that the claim is visible only to the correct customer.
+5. In Claims Officer, start review. Use one case for correction and customer resubmission. Send another for inspection. Sign in to Surveyor, locate it in the team queue, submit an assessment and refresh. Confirm it appears once in personal history and cannot be submitted again.
+6. Advance through document and final review. Approve one eligible case and reject another with a reason. Confirm only approved outstanding cases appear in Finance.
+7. Record part of the balance, refresh the ledger, then settle the rest. Confirm the final balance is zero, the case closes, and customer payments and audit rows match. On a separate case try concurrent payments from two sessions. The total must stay within the approved amount. Check rollback under a controlled test failure.
+8. Repeat on a phone and laptop. Check tables with long information, menus, confirmation dialogs, errors and expired sessions. Record any failed URL, role and result without including private data.
 
-The database inspected for this implementation had no ADMIN or FINANCE_OFFICER accounts. Create the first Admin account once, from the `E4_WT` directory, after installing dependencies and configuring `E2_DBMS/.env`:
+## Scope and safe alternatives
 
-```bash
-node scripts/bootstrap-admin.js
-```
-
-The script checks that `DB_NAME` is exactly `kaggle_auto_insurance_db`, refuses to create a duplicate Admin, hashes the password, and inserts one `ADMIN` row into `staff_accounts`. It does not alter existing accounts or schema. After logging in as Admin, use Staff Management to create the Finance Officer account and any additional staff accounts.
-
-## Start the application
-
-1. Copy `E2_DBMS/.env.example` to `E2_DBMS/.env` and fill in the local MySQL connection values and a strong JWT secret.
-2. Confirm `DB_NAME=kaggle_auto_insurance_db`.
-3. Open a terminal in `E4_WT` and run `npm install`.
-4. Run `node scripts/bootstrap-admin.js` once if no Admin account exists.
-5. Start the application with `node backend/server.js`.
-6. Open `http://localhost:3000/` and choose Staff Portal or Customer Portal.
-
-## Implemented areas
-
-- Unified responsive staff portal theme using navy, blue and teal accents.
-- Staff login for all four staff roles using the actual username-based schema.
-- Admin overview, staff creation/status control, policyholder listing, claims listing, audit history and read-only Kaggle dataset analytics.
-- Finance overview, approved-claim listing, payment recording and payment history using `claim_payments`.
-- Payment recording is transactional, uses the E1 validator for APPROVED → REIMBURSEMENT_RECORDED → CLOSED, supports multiple payment entries against the outstanding reserve, updates cumulative paid totals, and closes the claim only when the target amount is fully paid.
-- Kaggle CSV remains a read-only source; its generated `KAG-` references are dataset row references, not real customer or claim identifiers.
-
-## Database safety and known limitations
-
-- No database schema changes are included.
-- No SQL schema/seed scripts are run automatically.
-- The initial Admin bootstrap is an explicit one-time command, not an automatic server startup action.
-- `audit_history.claim_id` is required by the verified schema. Therefore staff account create/activation actions are not written to claim audit history because there is no valid claim ID to associate with them.
-- `claim_payments` stores completed payment records. Finance can record one or more completed payment entries against an approved claim; the workflow remains `REIMBURSEMENT_RECORDED` while a balance remains and moves to `CLOSED` when fully paid. It does not model a separate pending bank-transfer settlement process.
-- The verified database currently has no `APPROVED` workflow claims, so the Finance approved-claims list may initially be empty until the Claims Officer workflow advances a claim to `APPROVED`.
-- Full live integration testing against the user's local MySQL server must be run on that machine; this packaging environment does not have access to the user's local database credentials/server.
-
-For complete module-by-module architecture, E1/E2/E3/E4 integration details, and API documentation, see [ARCHITECTURE_AND_IMPLEMENTATION.md](./ARCHITECTURE_AND_IMPLEMENTATION.md).
+- Assigned Claims and Pending Assessments use the shared inspection queue. Completed reports are scoped to the submitting surveyor. Use existing case references for team allocation. No individual assignment or editing of completed reports was added.
+- Persistent uploads are disabled. The existing schema lacks a document table. Keep files in an approved restricted document system and use the existing report reference for linkage. Do not put files under the public web folder.
+- Claim audit rows require a claim and a staff member. Use a separate restricted operations log for account or customer events that do not satisfy those requirements. No artificial claim IDs were introduced.
+- E3 FIFO ordering is local to a single Node process. Use one instance when strict FIFO is required. MySQL transactions, row locks and named locks protect their existing write paths. Global ordering across processes has not been proven.
+- E1 sorting, lookup and workflow logic remain in place. Some lists sort only the returned page. Verify the displayed scope before using results as a global ranking.
+- Finance records completed disbursements. It does not initiate transfers through a bank.

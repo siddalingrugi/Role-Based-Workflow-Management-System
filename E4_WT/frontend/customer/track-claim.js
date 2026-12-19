@@ -12,7 +12,7 @@ function showClaim(claim) {
 
     const heading = document.createElement("div");
     heading.className = "customer-claim-heading";
-    const title = document.createElement("h3");
+    const title = document.createElement("h2");
     title.textContent = `${claim.claim_number} (ID #${claim.claim_id})`;
     heading.append(title, app.statusBadge(claim.status));
 
@@ -36,7 +36,7 @@ function showClaim(claim) {
     const detailLink = document.createElement("a");
     detailLink.className = "customer-btn";
     detailLink.href = `/customer/claims/${encodeURIComponent(claim.claim_id)}`;
-    detailLink.textContent = "Open Full Claim Details & Timeline →";
+    detailLink.textContent = "View claim details and history";
     actions.appendChild(detailLink);
 
     details.append(heading, stepperHost, grid, actions);
@@ -52,10 +52,7 @@ async function track(value) {
         const data = await app.api(`/api/customer/claims/track?q=${encodeURIComponent(String(value).trim())}`);
         if (!data.claim) throw new Error("No matching claim was found in your account.");
         showClaim(data.claim);
-        const daaNote = data.daa && data.daa.found
-            ? ` (Verified via E1 Binary Search at index ${data.daa.sortedIndex})`
-            : "";
-        app.message(message, `Claim information loaded.${daaNote}`, "success");
+        app.message(message, "");
     } catch (error) {
         app.message(message, error.message, "error");
     } finally {

@@ -45,11 +45,32 @@
         });
     }
 
+    const STATUS_LABELS = {
+        SUBMITTED: "New Submission",
+        UNDER_REVIEW: "Under Review",
+        ASSESSMENT_PENDING: "Inspection Pending",
+        INVESTIGATION: "Under Investigation",
+        ASSESSED: "Inspection Completed",
+        REPAIR_DOCUMENTS_PENDING: "Documents Required",
+        CLAIMS_OFFICER_REVIEW: "Final Review",
+        CORRECTION_REQUESTED: "Correction Requested",
+        ADDITIONAL_INFORMATION_REQUESTED: "Additional Information Requested",
+        APPROVED: "Approved",
+        REIMBURSEMENT_RECORDED: "Payment Recorded",
+        CLOSED: "Closed",
+        REJECTED: "Rejected"
+    };
+
+    function statusLabel(status) {
+        const key = String(status || "UNKNOWN").toUpperCase();
+        return STATUS_LABELS[key] || key.toLowerCase().replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+    }
+
     function statusBadge(status) {
         const span = document.createElement("span");
         const clean = String(status || "UNKNOWN").toUpperCase();
         span.className = `vicms-badge is-${clean.toLowerCase().replaceAll("_", "-")}`;
-        span.textContent = clean.replaceAll("_", " ");
+        span.textContent = statusLabel(clean);
         return span;
     }
 
@@ -73,7 +94,10 @@
         td.style.textAlign = "center";
         td.style.padding = "24px";
         td.style.color = "#64748b";
-        td.textContent = message;
+        const notice = document.createElement("span");
+        notice.className = "table-notice";
+        notice.textContent = message;
+        td.append(notice);
     }
 
     function renderBarChart(container, items, valueFormatter = (v) => Number(v).toLocaleString("en-IN")) {
@@ -191,15 +215,27 @@
             document.body.appendChild(backdrop);
         }
 
+        toggle.setAttribute("aria-expanded", "false");
         const close = () => {
+            toggle.setAttribute("aria-expanded", "false");
+            document.body.classList.remove("drawer-open");
             sidebar.classList.remove("is-open");
             backdrop.classList.remove("is-open");
         };
 
         toggle.addEventListener("click", () => {
-            sidebar.classList.toggle("is-open");
+            const open = sidebar.classList.toggle("is-open");
+            toggle.setAttribute("aria-expanded", String(open));
+            document.body.classList.toggle("drawer-open", open);
             backdrop.classList.toggle("is-open");
         });
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && sidebar.classList.contains("is-open")) {
+                close();
+                toggle.focus();
+            }
+        });
+        window.matchMedia("(max-width: 960px)").addEventListener("change", close);
         backdrop.addEventListener("click", close);
         sidebar.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
     }
@@ -220,7 +256,74 @@
         return grid;
     }
 
+    // Use real links for fragments. Render on history traversal as well as direct entry.
+    function routeSections(titles, fallback, show, detail, loadDetail) {
+        const host = detail && document.querySelector("#" + detail + " .vicms-empty-box")?.parentElement;
+        const empty = host?.innerHTML;
+        const render = () => {
+            const [key, query] = location.hash.slice(1).split("?");
+            const target = Object.hasOwn(titles, key) ? key : fallback;
+            if (key !== target) history.replaceState(null, "", "#" + target);
+            show(target);
+            document.querySelectorAll(".staff-sidebar-nav a").forEach(link => {
+                if (link.dataset.section === target) link.setAttribute("aria-current", "page");
+                else link.removeAttribute("aria-current");
+            });
+            if (target === detail) {
+                const id = new URLSearchParams(query).get("id");
+                if (/^[1-9]\d*$/.test(id)) loadDetail(id);
+                else if (host) {
+                    host.innerHTML = empty;
+                    document.querySelector("#" + detail + " input").value = "";
+                }
+            }
+            window.scrollTo(0, 0);
+        };
+        window.addEventListener("hashchange", render);
+        document.querySelectorAll("a[data-section]").forEach(a => a.addEventListener("click", e => {
+            if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+            e.preventDefault();
+            if (location.hash === a.hash) render();
+            else location.hash = a.hash;
+        }));
+        render();
+    }
+
+    function requestDecision(message, mode = "confirm", initial = "") {
+        return new Promise(resolve => {
+            const dialog = document.createElement("dialog");
+            dialog.setAttribute("aria-labelledby", "decisionTitle");
+            dialog.innerHTML = '<form method="dialog"><h2 id="decisionTitle"></h2><p></p><input aria-label="Response"><div class="staff-inline-actions"><button type="button">Cancel</button><button class="staff-primary-button" value="accept">Confirm</button></div></form>';
+            const field = dialog.querySelector("input");
+            const cancel = dialog.querySelector("button");
+            dialog.querySelector("h2").textContent = mode === "notice" ? "Please review" : "Confirm action";
+            dialog.querySelector("p").textContent = message;
+            cancel.hidden = mode === "notice";
+            cancel.onclick = () => dialog.close();
+            field.hidden = mode !== "input";
+            field.value = initial;
+            if (mode === "notice") dialog.querySelector(".staff-primary-button").textContent = "Close";
+            dialog.onclose = () => {
+                dialog.remove();
+                resolve(dialog.returnValue === "accept" ? (mode === "input" ? field.value : true) : null);
+            };
+            document.body.append(dialog);
+            dialog.showModal();
+        });
+    }
+
+    function validClaimId(input) {
+        input.required = true;
+        input.max = String(Number.MAX_SAFE_INTEGER);
+        return input.reportValidity();
+    }
+
     window.StaffUI = {
+        validClaimId,
+        confirm: msg => requestDecision(msg),
+        prompt: (msg, value) => requestDecision(msg, "input", value),
+        notice: msg => requestDecision(msg, "notice"),
+        routeSections,
         el,
         clear,
         text,
@@ -228,6 +331,7 @@
         formatDate,
         formatDateTime,
         statusBadge,
+        statusLabel,
         addCell,
         emptyRow,
         renderBarChart,

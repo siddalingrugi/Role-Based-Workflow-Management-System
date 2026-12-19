@@ -98,6 +98,7 @@ class OSEngineService {
                                 this.kernel.processManager.setWaiting(pid, resId);
                             },
                             onGrant: () => {
+                                this.kernel.processManager.setLockState(pid, "GRANTED");
                                 this.kernel.processManager.setRunning(pid);
                             }
                         });

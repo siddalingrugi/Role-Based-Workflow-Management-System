@@ -159,7 +159,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 status === "APPROVED" || status === "REIMBURSEMENT_RECORDED"
                     ? "Claim is in Finance queue for reimbursement processing."
                     : status === "CLOSED"
-                        ? "This claim is in terminal CLOSED state."
+                        ? "This claim has been closed."
                         : "Awaiting action from Policyholder or Surveyor.";
             btnRow.appendChild(info);
         }
@@ -170,7 +170,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const graphNote = document.createElement("p");
         graphNote.style.fontSize = "12px";
         graphNote.style.color = "#5b7087";
-        graphNote.textContent = `E1 Valid Next Transitions: ${(workflow.allowedNext || []).join(", ") || "None (Terminal)"} · Reachable Stages (DFS): ${(workflow.reachableStages || []).join(" → ")}`;
+        graphNote.textContent = `Available next steps: ${(workflow.allowedNext || []).map((status) => ui.statusLabel(status)).join(", ") || "No further action required"}`;
         section.appendChild(graphNote);
     }
 
@@ -188,7 +188,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             ui.clear(root);
 
             // 1. Workflow & Actions
-            const wfSec = buildSection("Workflow Status & E1 Actions", ui.statusBadge(workflow.current));
+            const wfSec = buildSection("Claim Status & Available Actions", ui.statusBadge(workflow.current));
             const stepper = document.createElement("div");
             ui.renderWorkflowStepper(stepper, workflow.current);
             wfSec.appendChild(stepper);
@@ -270,7 +270,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
             root.appendChild(auditSec);
         } catch (err) {
-            root.innerHTML = `<div class="vicms-alert is-error">${err.message}</div>`;
+            root.textContent = err.message;
         }
     }
 

@@ -103,6 +103,10 @@ class ProcessManager {
             proc.lockState = "RELEASED";
         }
 
+        if (proc) {
+            proc.waitingOn = null;
+        }
+
         return releasedResources;
     }
 

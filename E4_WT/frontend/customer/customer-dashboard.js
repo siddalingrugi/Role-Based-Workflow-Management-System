@@ -43,40 +43,45 @@ app.wireLogout();
             return;
         }
 
-        claims.slice(0, 5).forEach((claim) => {
-            const card = document.createElement("article");
-            card.className = "customer-claim-card";
-
-            const heading = document.createElement("div");
-            heading.className = "customer-claim-heading";
-            const title = document.createElement("h3");
-            title.textContent = `${claim.claim_number} · ${claim.peril}`;
-            heading.append(title, app.statusBadge(claim.status));
-
-            const grid = document.createElement("div");
-            grid.className = "customer-claim-details";
-            app.field(grid, "Policy Number", claim.policy_number);
-            app.field(grid, "Loss Date", app.date(claim.loss_date));
-            app.field(grid, "Claim Amount", app.amount(claim.claim_amount));
-            app.field(grid, "Paid Total", app.amount(claim.paid_total));
-
-            const actions = document.createElement("div");
-            actions.className = "customer-card-actions";
-
-            const detailsLink = document.createElement("a");
-            detailsLink.className = "customer-btn";
-            detailsLink.href = `/customer/claims/${encodeURIComponent(claim.claim_id)}`;
-            detailsLink.textContent = "View Claim Details";
-
-            const trackLink = document.createElement("a");
-            trackLink.className = "customer-btn customer-btn-secondary";
-            trackLink.href = `/customer/track?claimId=${encodeURIComponent(claim.claim_id)}`;
-            trackLink.textContent = "Track Progress";
-
-            actions.append(detailsLink, trackLink);
-            card.append(heading, grid, actions);
-            recent.appendChild(card);
+        const table = document.createElement("table");
+        table.setAttribute("aria-label", "Recent claims");
+        const columns = ["Claim", "Policy", "Loss date", "Claimed", "Paid", "Status", "Actions"];
+        const header = table.createTHead().insertRow();
+        columns.forEach((text) => {
+            const th = document.createElement("th");
+            th.scope = "col";
+            th.textContent = text;
+            header.append(th);
         });
+        const tbody = table.createTBody();
+        claims.slice(0, 5).forEach((claim) => {
+            const row = tbody.insertRow();
+            function cell(value) {
+                const td = row.insertCell();
+                td.dataset.label = columns[td.cellIndex];
+                if (value != null) td.append(value);
+                return td;
+            }
+            const id = encodeURIComponent(claim.claim_id);
+            const details = document.createElement("a");
+            details.href = `/customer/claims/${id}`;
+            details.textContent = claim.claim_number;
+            const incident = document.createElement("small");
+            incident.textContent = claim.peril;
+            cell(details).append(incident);
+            cell(claim.policy_number);
+            cell(app.date(claim.loss_date));
+            cell(app.amount(claim.claim_amount));
+            cell(app.amount(claim.paid_total));
+            cell(app.statusBadge(claim.status));
+            const track = document.createElement("a");
+            track.className = "text-link";
+            track.href = `/customer/track?claimId=${id}`;
+            track.setAttribute("aria-label", `Track ${claim.claim_number}`);
+            track.append("Track", app.icon("arrow-right"));
+            cell(track);
+        });
+        recent.append(table);
     } catch (error) {
         app.message(statusMsg, error.message, "error");
         app.setEmpty(recent, "Unable to load dashboard activity", error.message);

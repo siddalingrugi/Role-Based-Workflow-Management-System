@@ -30,10 +30,14 @@ const StaffSession = (() => {
         return ROLE_LOGIN_PAGES[String(role || "").toUpperCase()] || fallback;
     }
 
-    function redirectToLogin(loginPage = "/staff") {
-        clearSession();
+    function redirectToLogin(loginPage = "/staff", clear = true) {
+        if (clear) {
+            clearSession();
+        }
+
         const currentPath = window.location.pathname.replace(/\/+$/, "");
         const targetPath = loginPage.replace(/\/+$/, "");
+
         if (currentPath !== targetPath) {
             window.location.replace(loginPage);
         }
@@ -81,8 +85,13 @@ const StaffSession = (() => {
                 const storedRole = String(storedUser?.role || "").trim().toUpperCase();
                 const expected = String(expectedRole || "").trim().toUpperCase();
 
-                if (!result.success || !user || actualRole !== expected || storedRole !== expected) {
+                if (!result.success || !user) {
                     redirectToLogin(targetLogin);
+                    return null;
+                }
+
+                if (actualRole !== expected || storedRole !== expected) {
+                    redirectToLogin(targetLogin, false);
                     return null;
                 }
 
@@ -93,10 +102,16 @@ const StaffSession = (() => {
                 verificationPromise = null;
                 console.error("Staff session verification error:", error);
 
-                const message = document.getElementById("staffSessionMessage");
-                if (message) {
-                    message.textContent =
-                        "Unable to verify your session. Check the server connection and retry.";
+                const main = document.querySelector(".staff-dashboard-content");
+                if (main) {
+                    const error = document.createElement("p");
+                    error.className = "form-message error";
+                    error.setAttribute("role", "alert");
+                    error.textContent = "Unable to verify your session. Check your connection and try again.";
+                    const retry = document.createElement("button");
+                    retry.textContent = "Retry";
+                    retry.onclick = () => location.reload();
+                    main.replaceChildren(error, retry);
                 }
                 return null;
             }

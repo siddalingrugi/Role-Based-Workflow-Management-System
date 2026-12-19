@@ -8,12 +8,12 @@ app.wireLogout();
 function buildCard(titleText, badgeNode = null) {
     const card = document.createElement("article");
     card.className = "customer-claim-card";
-    card.style.marginBottom = "20px";
+
     const heading = document.createElement("div");
     heading.className = "customer-claim-heading";
-    const h3 = document.createElement("h3");
-    h3.textContent = titleText;
-    heading.appendChild(h3);
+    const title = document.createElement("h2");
+    title.textContent = titleText;
+    heading.appendChild(title);
     if (badgeNode) heading.appendChild(badgeNode);
     card.appendChild(heading);
     return card;
@@ -22,7 +22,7 @@ function buildCard(titleText, badgeNode = null) {
 function renderActionForms(claim) {
     const status = String(claim.status || "").toUpperCase();
     if (status === "CORRECTION_REQUESTED") {
-        const card = buildCard("Action Required: Submit Claim Corrections");
+        const card = buildCard("Correct your claim");
         const note = document.createElement("div");
         note.className = "vicms-alert is-warning";
         note.textContent = "Update the corrected claim details below and resubmit for review.";
@@ -67,8 +67,7 @@ function renderActionForms(claim) {
                         remarks: form.querySelector("#corrRemarks").value.trim()
                     })
                 });
-                app.message(msg, res.message, "success");
-                await loadClaimDetails(claim.claim_id);
+                await loadClaimDetails(claim.claim_id, res.message);
             } catch (err) {
                 app.message(msg, err.message, "error");
                 btn.disabled = false;
@@ -78,7 +77,7 @@ function renderActionForms(claim) {
     }
 
     if (status === "ADDITIONAL_INFORMATION_REQUESTED") {
-        const card = buildCard("Action Required: Provide Additional Information");
+        const card = buildCard("Provide more information");
         const note = document.createElement("div");
         note.className = "vicms-alert is-warning";
         note.textContent = "Submit your clarification remarks so the Claims Officer can resume document review.";
@@ -103,8 +102,7 @@ function renderActionForms(claim) {
                         remarks: form.querySelector("#infoRemarks").value.trim()
                     })
                 });
-                app.message(msg, res.message, "success");
-                await loadClaimDetails(claim.claim_id);
+                await loadClaimDetails(claim.claim_id, res.message);
             } catch (err) {
                 app.message(msg, err.message, "error");
                 btn.disabled = false;
@@ -116,7 +114,7 @@ function renderActionForms(claim) {
     return null;
 }
 
-async function loadClaimDetails(claimId) {
+async function loadClaimDetails(claimId, confirmation = "") {
     container.replaceChildren();
     const loading = document.createElement("div");
     loading.className = "vicms-loading-box";
@@ -133,7 +131,7 @@ async function loadClaimDetails(claimId) {
 
         // 1. Overview & Workflow Progress
         const overviewCard = buildCard(
-            `${claim.claim_number} · Claim Overview`,
+            "Claim overview",
             app.statusBadge(claim.status)
         );
         const stepperHost = document.createElement("div");
@@ -197,8 +195,7 @@ async function loadClaimDetails(claimId) {
             payments.forEach((p) => {
                 const pGrid = document.createElement("div");
                 pGrid.className = "customer-claim-details";
-                pGrid.style.borderBottom = "1px solid #eef2f7";
-                pGrid.style.paddingBottom = "12px";
+                pGrid.classList.add("payment-fields");
                 app.field(pGrid, "Payment ID", `#${p.payment_id}`);
                 app.field(pGrid, "Paid On", app.date(p.paid_on));
                 app.field(pGrid, "Amount", app.amount(p.amount));
@@ -210,7 +207,7 @@ async function loadClaimDetails(claimId) {
         container.appendChild(payCard);
 
         // 5. Audit / Status Timeline
-        const auditCard = buildCard("Workflow Audit Timeline");
+        const auditCard = buildCard("Status history");
         if (!auditHistory || !auditHistory.length) {
             app.setEmpty(auditCard, "No status transitions logged yet", "Transitions will appear as staff process your claim.");
         } else {
@@ -221,12 +218,12 @@ async function loadClaimDetails(claimId) {
                 item.className = "customer-timeline-item";
                 const hdr = document.createElement("header");
                 const left = document.createElement("strong");
-                left.textContent = `${entry.action}: ${entry.old_value || "—"} → ${entry.new_value || "—"}`;
+                left.textContent = `${app.formatStatusLabel(entry.action)} · ${entry.old_value ? app.formatStatusLabel(entry.old_value) : "—"} → ${entry.new_value ? app.formatStatusLabel(entry.new_value) : "—"}`;
                 const right = document.createElement("span");
                 right.textContent = app.dateTime(entry.created_at);
                 hdr.append(left, right);
                 const meta = document.createElement("p");
-                meta.textContent = `By: ${entry.staff_name || "Policyholder / System"}${entry.remarks ? ` · ${entry.remarks}` : ""}`;
+                meta.textContent = `${entry.staff_name || "Policyholder / System"}${entry.remarks ? ` · ${entry.remarks}` : ""}`;
                 item.append(hdr, meta);
                 list.appendChild(item);
             });
@@ -234,7 +231,7 @@ async function loadClaimDetails(claimId) {
         }
         container.appendChild(auditCard);
 
-        app.message(message, "Claim details loaded.", "success");
+        app.message(message, confirmation, "success");
     } catch (error) {
         app.message(message, error.message, "error");
         app.setEmpty(container, "Unable to load claim details", error.message);

@@ -14,7 +14,7 @@ function renderVehicles(items) {
             "No vehicles found",
             "No insured vehicles match your search criteria."
         );
-        app.message(message, "0 vehicle(s) matched.");
+        app.message(message, "");
         return;
     }
 
@@ -24,12 +24,12 @@ function renderVehicles(items) {
 
         const heading = document.createElement("div");
         heading.className = "customer-claim-heading";
-        const title = document.createElement("h3");
+        const title = document.createElement("h2");
         title.textContent = `${v.make} ${v.model} (${v.model_year})`;
         const badge = document.createElement("span");
         badge.className = "vicms-badge is-submitted";
         badge.textContent = v.body_type || "Vehicle";
-        heading.append(title, badge);
+        heading.append(app.icon("car-front"), title, badge);
 
         const grid = document.createElement("div");
         grid.className = "customer-claim-details";
@@ -43,7 +43,7 @@ function renderVehicles(items) {
         container.appendChild(card);
     });
 
-    app.message(message, `${items.length} vehicle(s) found.`, "success");
+    app.message(message, `${items.length} ${items.length === 1 ? "vehicle" : "vehicles"}`);
 }
 
 searchInput.addEventListener("input", () => {

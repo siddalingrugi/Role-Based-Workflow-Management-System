@@ -1,63 +1,174 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Claim Details | VICMS</title>
-    <link rel="stylesheet" href="/css/vicms-theme.css">
-    <link rel="stylesheet" href="/customer/customer.css">
-</head>
-<body class="dashboard-page">
-    <div class="dashboard-layout">
-        <aside class="dashboard-sidebar">
-            <a href="/customer" class="dashboard-brand">
-                <span class="brand-icon">V</span>
-                <span>VICMS<br>CUSTOMER</span>
-            </a>
-            <p class="sidebar-label">CUSTOMER MENU</p>
-            <nav class="sidebar-nav">
-                <a href="/customer/dashboard"><span>▦</span> Dashboard</a>
-                <a href="/customer/profile"><span>♙</span> My Profile</a>
-                <a href="/customer/policies"><span>📄</span> My Policies</a>
-                <a href="/customer/vehicles"><span>🚘</span> My Vehicles</a>
-                <a href="/customer/claims/new"><span>＋</span> Submit Claim</a>
-                <a href="/customer/claims" class="active"><span>▤</span> My Claims</a>
-                <a href="/customer/track"><span>⌕</span> Track Claim</a>
-                <a href="/customer/payments"><span>₹</span> Payment History</a>
-            </nav>
-            <div class="sidebar-bottom">
-                <button type="button" id="customerLogoutButton"><span>↪</span> Logout</button>
-            </div>
-        </aside>
-
-        <main class="dashboard-main">
-            <header class="dashboard-topbar">
-                <div>
-                    <p class="dashboard-breadcrumb">Customer Portal / My Claims / Claim Details</p>
-                    <h2 id="claimDetailHeading">Claim Details</h2>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Claim details | VICMS Customer Portal</title>
+        <link rel="preload" href="/customer/assets/inter.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="stylesheet" href="/css/vicms-theme.css" />
+        <link rel="stylesheet" href="/customer/customer.css" />
+    </head>
+    <body class="dashboard-page claim-details">
+        <a class="skip" href="#main">Skip to content</a>
+        <div class="dashboard-layout">
+            <aside id="customerSidebar" class="dashboard-sidebar" aria-label="Customer menu">
+                <div class="side-head">
+                    <a class="brand" href="/customer">
+                        <svg viewBox="0 0 40 44" width="38" height="42" aria-hidden="true">
+                            <path fill="currentColor" d="M20 1 38 8v11c0 11-8 19-18 24C10 38 2 30 2 19V8Z" />
+                            <path fill="#0f9d94" d="M20 1 38 8v11c0 11-8 19-18 24Z" />
+                            <path
+                                d="m11 19 7 7 12-13"
+                                fill="none"
+                                stroke="#fff"
+                                stroke-width="4"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                        <span>
+                            VICMS
+                            <small>Customer Portal</small>
+                        </span>
+                    </a>
+                    <button type="button" class="icon-button" id="closeSidebar" aria-label="Close menu">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#x"></use>
+                        </svg>
+                    </button>
                 </div>
-                <div class="dashboard-user">
-                    <div class="user-avatar" id="customerAvatar">C</div>
-                    <div>
-                        <strong id="customerName">Customer</strong>
-                        <p>Policyholder</p>
+                <nav class="sidebar-nav" aria-label="Customer account">
+                    <p class="sidebar-label">Overview</p>
+                    <a href="/customer/dashboard">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#layout-dashboard"></use>
+                        </svg>
+                        Dashboard
+                    </a>
+                    <a href="/customer/policies">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#shield-check"></use>
+                        </svg>
+                        My policies
+                    </a>
+                    <a href="/customer/vehicles">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#car-front"></use>
+                        </svg>
+                        My vehicles
+                    </a>
+                    <p class="sidebar-label">Claims</p>
+                    <a href="/customer/claims" class="active" aria-current="location">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#files"></use>
+                        </svg>
+                        My claims
+                    </a>
+                    <a href="/customer/claims/new">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#file-plus-2"></use>
+                        </svg>
+                        New claim
+                    </a>
+                    <a href="/customer/track">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#route"></use>
+                        </svg>
+                        Track claim
+                    </a>
+                    <a href="/customer/payments">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#wallet"></use>
+                        </svg>
+                        Payments
+                    </a>
+                    <p class="sidebar-label">Account</p>
+                    <a href="/customer/profile">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#user-round"></use>
+                        </svg>
+                        My profile
+                    </a>
+                </nav>
+                <div class="sidebar-bottom">
+                    <button type="button" id="customerLogoutButton" aria-haspopup="dialog">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#log-out"></use>
+                        </svg>
+                        Log out
+                    </button>
+                </div>
+            </aside>
+            <div class="vicms-sidebar-backdrop" aria-hidden="true"></div>
+            <div class="dashboard-main">
+                <header class="dashboard-topbar">
+                    <button
+                        type="button"
+                        id="customerSidebarToggle"
+                        class="icon-button"
+                        aria-label="Open menu"
+                        aria-controls="customerSidebar"
+                        aria-expanded="false"
+                    >
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#menu"></use>
+                        </svg>
+                    </button>
+                    <div class="crumb">
+                        <a href="/customer">Customer Portal</a>
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#chevron-right"></use>
+                        </svg>
+                        <strong>Claim details</strong>
                     </div>
-                </div>
-            </header>
-
-            <section class="dashboard-content">
-                <div style="margin-bottom:16px;display:flex;gap:12px;flex-wrap:wrap;">
-                    <a href="/customer/claims" class="customer-btn customer-btn-secondary">← Back to My Claims</a>
-                </div>
-
-                <p id="detailMessage" class="claim-message" role="status"></p>
-                <div id="claimDetailContainer">
-                    <div class="vicms-loading-box">Loading full claim details...</div>
-                </div>
-            </section>
-        </main>
-    </div>
-    <script src="/customer/customer-common.js"></script>
-    <script src="/customer/claim-details.js"></script>
-</body>
+                    <a class="dashboard-user" href="/customer/profile">
+                        <span class="sr-only">My profile</span>
+                        <span class="avatar" id="customerAvatar">C</span>
+                        <span class="user-text">
+                            <strong id="customerName">Customer</strong>
+                            <small>Policyholder</small>
+                        </span>
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#chevron-right"></use>
+                        </svg>
+                    </a>
+                </header>
+                <main class="dashboard-content" id="main">
+                    <div class="titlebar">
+                        <div>
+                            <h1 id="claimDetailHeading">Claim details</h1>
+                            <p>Review your claim, any requests and the decision history.</p>
+                        </div>
+                        <a class="customer-btn customer-btn-secondary" href="/customer/claims">
+                            <svg class="icon" aria-hidden="true">
+                                <use href="/customer/assets/icons.svg#arrow-left"></use>
+                            </svg>
+                            My claims
+                        </a>
+                    </div>
+                    <p id="detailMessage" class="claim-message" role="status"></p>
+                    <div id="claimDetailContainer">
+                        <div class="vicms-loading-box">Loading full claim details...</div>
+                    </div>
+                </main>
+            </div>
+        </div>
+        <dialog id="logoutDialog" aria-labelledby="logoutTitle" aria-describedby="logoutNote">
+            <span class="tile red">
+                <svg class="icon" aria-hidden="true">
+                    <use href="/customer/assets/icons.svg#log-out"></use>
+                </svg>
+            </span>
+            <h2 id="logoutTitle">Log out of VICMS?</h2>
+            <p id="logoutNote">You’ll return to sign-in. Any unsaved changes will be lost.</p>
+            <form method="dialog" class="actions">
+                <button class="customer-btn customer-btn-secondary" value="cancel" autofocus>
+                    Stay signed in
+                </button>
+                <button class="customer-btn danger" value="logout">Log out</button>
+            </form>
+        </dialog>
+        <script src="/customer/customer-common.js"></script>
+        <script src="/customer/claim-details.js"></script>
+    </body>
 </html>

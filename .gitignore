@@ -30,3 +30,12 @@ E4_WT/storage/claim-documents/*
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Keep the blank template visible after all local exclusions.
+!**/.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.sql.gz
+*.dump

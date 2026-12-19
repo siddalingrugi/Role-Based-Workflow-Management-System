@@ -34,8 +34,13 @@ class MemoryManager {
     }
 
     getUsedMemory() {
-        return [...this.allocations.values()]
-            .reduce((total, size) => total + size, 0);
+        let usedMemory = 0;
+
+        for (const size of this.allocations.values()) {
+            usedMemory += size;
+        }
+
+        return usedMemory;
     }
 
     getAvailableMemory() {

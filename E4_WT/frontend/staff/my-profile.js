@@ -10,6 +10,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     document.getElementById("profileStaffId").textContent = staff.staff_id ?? "Not available";
     document.getElementById("profileStaffName").textContent = staff.full_name || "Not available";
-    document.getElementById("profileStaffEmail").textContent = staff.username || "Not provided";
-    document.getElementById("profileStaffRole").textContent = String(staff.role || "CLAIMS_OFFICER").replaceAll("_", " ");
+    document.getElementById("profileHeadingName").textContent = staff.full_name || "Claims Officer";
+    document.getElementById("profileInitial").textContent = (staff.full_name || "C").trim().charAt(0).toUpperCase();
 });

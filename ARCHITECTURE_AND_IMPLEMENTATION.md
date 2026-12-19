@@ -1,21 +1,21 @@
-# Vehicle Insurance Claim Management System (VICMS) — Architecture & Implementation Reference
+ # Vehicle Insurance Claim Management System (VICMS) — Architecture & Implementation Reference
 
 ## 1. Final Project Architecture
 
 VICMS is a modular four-engine Node.js + Express + MySQL web application built around strict role separation and cross-engine integration:
 
-- **E1 – Design and Analysis of Algorithms (`Website/E1_DAA/`)**: Deterministic 12-stage claim workflow transition validation, directed workflow graph DFS reachability, divide-and-conquer Merge Sort (numeric IDs and record arrays), Binary Search for Claim ID lookups, and algorithm complexity metadata.
-- **E2 – Database Management System (`Website/E2_DBMS/` & `E4_WT/backend/db.js`)**: Parameterized MySQL connection pool targeting `kaggle_auto_insurance_db`, row-level locking (`SELECT ... FOR UPDATE`), atomic multi-step transactions (`beginTransaction` / `commit` / `rollback`), and claim `audit_history` logging.
-- **E3 – Operating System Engine (`Website/E3_OS/` & `osEngineService.js`)**: In-process OS Kernel coordinating Process Manager (`NEW -> READY -> RUNNING <-> WAITING -> TERMINATED / FAILED`), FCFS CPU Scheduler, FIFO Lock Manager with mutual exclusion, canonical lock ordering, wait-for graph cycle detection, bounded lock timeouts, Memory Manager (simulated process memory), I/O Manager + Device Driver abstraction, simulated in-memory File System Manager, and System Call Interface.
-- **E4 – Web Technology (`Website/E4_WT/`)**: Express HTTP server (`backend/server.js`), JWT + role-based authentication (`backend/middleware/authMiddleware.js`), role-scoped REST routes, read-only Kaggle dataset analytics (`VehicleInsuranceData.csv`), and responsive Customer & Staff portals (`frontend/`).
+- **E1 – Design and Analysis of Algorithms (`E1_DAA/`)**: Deterministic 12-stage claim workflow transition validation, directed workflow graph DFS reachability, divide-and-conquer Merge Sort and Quick Sort (numeric IDs and record arrays), Binary Search for Claim ID lookups, and algorithm complexity metadata.
+- **E2 – Database Management System (`E2_DBMS/` & `E4_WT/backend/db.js`)**: Parameterized MySQL connection pool targeting `kaggle_auto_insurance_db`, row-level locking (`SELECT ... FOR UPDATE`), atomic multi-step transactions (`beginTransaction` / `commit` / `rollback`), and claim `audit_history` logging.
+- **E3 – Operating System Engine (`E3_OS/` & `osEngineService.js`)**: In-process OS Kernel coordinating Process Manager (`NEW -> READY -> RUNNING <-> WAITING -> TERMINATED / FAILED`), FCFS CPU Scheduler, FIFO Lock Manager with mutual exclusion, canonical lock ordering, wait-for graph cycle detection, bounded lock timeouts, Memory Manager (simulated process memory), I/O Manager + Device Driver abstraction, simulated in-memory File System Manager, and System Call Interface.
+- **E4 – Web Technology (`E4_WT/`)**: Express HTTP server (`backend/server.js`), JWT + role-based authentication (`backend/middleware/authMiddleware.js`), role-scoped REST routes, read-only Kaggle dataset analytics (`VehicleInsuranceData.csv`), and responsive Customer & Staff portals (`frontend/`).
 
 ---
 
 ## 2. Folder Structure
 
 ```text
-Website/
-├── package.json
+Vehicle-Insurance-Claim-Management-System/
+├── README.md
 ├── PROJECT_HANDOVER.md
 ├── ARCHITECTURE_AND_IMPLEMENTATION.md
 ├── E1_DAA/
@@ -23,14 +23,15 @@ Website/
 │   │   ├── binarySearch.js
 │   │   ├── claimWorkflowGraph.js
 │   │   ├── complexityAnalysis.js
-│   │   └── mergeSort.js
+│   │   ├── mergeSort.js
+│   │   └── quickSort.js
 │   ├── status_validation/
 │   │   └── claimStatusValidator.js
 │   └── tests/
 ├── E2_DBMS/
 │   ├── .env (local configuration, untracked)
 │   ├── .env.example
-│   ├── database/ (reference legacy SQL files — do NOT run on kaggle_auto_insurance_db)
+│   ├── database/db.js (legacy E2 pool)
 │   └── sql_operations/ (reference E2 operations)
 ├── E3_OS/
 │   ├── concurrency/resourceManager.js
@@ -69,7 +70,9 @@ Website/
     │   ├── index.html, style.css, css/vicms-theme.css
     │   ├── customer/ (Customer Portal HTML/CSS/JS)
     │   └── staff/ (Staff Portal & role dashboards HTML/CSS/JS)
-    └── scripts/bootstrap-admin.js
+    ├── package.json and package-lock.json
+    ├── tests/ (isolated tests)
+    └── scripts/ (read-only setup check and optional bootstrap)
 ```
 
 ---
@@ -87,14 +90,20 @@ Managed centrally via `E4_WT/backend/services/daaWorkflowService.js`:
 3. **Merge Sort (`E1_DAA/algorithms/mergeSort.js`)**:
    - `mergeSort(claimIds)`: Sorts numeric Claim IDs (`O(n log n)` time, `O(n)` space) before Binary Search.
    - `mergeSortRecords(records, keySelector, direction)`: Used when `sortBy` is selected on Customer (`/api/customer/claims`), Claims Officer (`/api/staff/claims`), Surveyor (`/api/staff/surveyor/claims`), Finance (`/api/finance/approved-claims`), and Admin (`/api/admin/claims`).
-4. **Binary Search (`E1_DAA/algorithms/binarySearch.js`)**:
+4. **Quick Sort (`E1_DAA/algorithms/quickSort.js`)**:
+   - `quickSort(claimIds)`: Sorts numeric Claim IDs using iterative partitioning.
+   - `quickSortRecords(records, keySelector, direction)`: Sorts records by a property or custom key in ascending or descending order.
+   - Best/Average time: `O(n log n)`; worst-case time: `O(n^2)`.
+   - Returns a new array and does not guarantee stable ordering.
+   - Exposed to E4 through `sortRecordsWithQuickSortE1`.
+5. **Binary Search (`E1_DAA/algorithms/binarySearch.js`)**:
    - `binarySearch(sortedIds, targetId)` (`O(log n)` time, `O(1)` space): Integrated via `sortAndSearchClaimId` in:
      - Customer claim tracking (`GET /api/customer/claims/track?q=...`)
      - Claims Officer lookup (`GET /api/staff/claims/daa-lookup?claimId=...`)
      - Surveyor lookup (`GET /api/staff/surveyor/claims/daa-lookup?claimId=...`)
      - Finance lookup (`GET /api/finance/claims/daa-lookup?claimId=...`)
      - Admin DAA summary (`GET /api/admin/daa-summary?claimId=...`)
-5. **Complexity Analysis (`E1_DAA/algorithms/complexityAnalysis.js`)**:
+6. **Complexity Analysis (`E1_DAA/algorithms/complexityAnalysis.js`)**:
    - Stores verified `purpose`, `input`, `output`, `bestCaseTime`, `averageCaseTime`, `worstCaseTime`, `spaceComplexity`, and `applicationUsage` for `binarySearch`, `mergeSort`, `dfs`, and `claimStatusValidator`.
 
 ---
@@ -103,7 +112,7 @@ Managed centrally via `E4_WT/backend/services/daaWorkflowService.js`:
 
 Active database: `kaggle_auto_insurance_db` (read-only schema; no DDL/seed scripts run).
 
-- **Verified 8 Tables**: `policyholders`, `staff_accounts`, `policies`, `vehicles`, `claims`, `assessments`, `claim_payments`, `audit_history`.
+- **Eight expected tables**: `policyholders`, `staff_accounts`, `policies`, `vehicles`, `claims`, `assessments`, `claim_payments`, `audit_history`.
 - **Transactions & Row-Level Locks**:
   - Multi-step writes (`POST /api/customer/claims`, `/resubmit`, `/provide-info`, Claims Officer transitions, Surveyor assessment submission, Finance payment recording) acquire a MySQL connection (`db.promise().getConnection()`), run `beginTransaction()`, lock target rows with `SELECT ... FOR UPDATE`, verify current workflow state and ownership/balance invariants, execute updates/inserts, write `audit_history` (for staff operations where `staff_id` is available), and `commit()` or `rollback()` in `try/catch/finally`.
   - `POST /api/customer/claims` and `POST /api/finance/:claimId/reimbursements` also use `GET_LOCK` / `RELEASE_LOCK` around non-auto-increment `MAX(claim_id) + 1` and `MAX(payment_id) + 1` ID generation.
@@ -176,13 +185,14 @@ Active database: `kaggle_auto_insurance_db` (read-only schema; no DDL/seed scrip
 
 ---
 
-## 8. Environment, Startup & Known Limitations
+## 8. Routing, installation and limits
 
-1. Configure `Website/E2_DBMS/.env` with `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME=kaggle_auto_insurance_db`, `JWT_SECRET`, `JWT_EXPIRES_IN`, and `PORT=3000`.
-2. From `Website/E4_WT`, install dependencies (`npm install`) if needed.
-3. Run `node scripts/bootstrap-admin.js` once interactively to create the initial `ADMIN` account in `staff_accounts`.
-4. Start the server with `npm start` (`node backend/server.js`).
-5. **Known Schema Limitations**:
-   - `audit_history.claim_id` and `audit_history.staff_id` are `NOT NULL` with foreign keys to `claims` and `staff_accounts`; therefore customer-initiated actions and staff account management actions do not insert `audit_history` rows.
-   - `CLAIM_DOCUMENTS` does not exist in `kaggle_auto_insurance_db`, so persistent claim document uploads are not supported.
-   - In-memory E3 FIFO locking coordinates concurrent requests within a single Node.js instance; multi-instance coordination relies on MySQL `SELECT ... FOR UPDATE` and `GET_LOCK`.
+StaffSession checks the role through GET /api/staff/me. The server checks the active staff account on each protected request. Logout removes the browser session. A previously issued token can remain valid until expiry. The session check offers Retry if the server is unavailable.
+
+Surveyor, Administrator and Finance use hash routing through staff-ui.js. The current section controls visibility, the active link and its accessibility state. Surveyor and Finance detail links include a claim ID. Claims Officer and customer pages use separate URLs. Shared staff assets and workspace.css are scoped to staff pages.
+
+Administrators now lock active administrator rows in order inside the same transaction as status changes. The handler rechecks the acting administrator, rejects self-deactivation and protects the final active administrator. Account changes do not generate claim audit rows.
+
+The four existing accounts are listed in PROJECT_HANDOVER.md. Installation uses npm ci in E2_DBMS and E4_WT. See README.md before starting. No account bootstrap is needed. Live table access is unverified here. The E2 audit exercise references a legacy customer_id field. It is kept separate from E4 production queries.
+
+Only a single server process guarantees the E3 FIFO queue order. Database locks protect selected transactions across cooperating processes. No global ordering is claimed. The existing model supports assessment submission, shared inspection queues and recorded payments. It does not provide a separate pending bank transfer, a persistent upload store, or personal assignment before inspection.

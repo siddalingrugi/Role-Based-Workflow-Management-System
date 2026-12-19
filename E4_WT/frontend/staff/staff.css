@@ -3728,3 +3728,77 @@ body.staff-dashboard-page {
         grid-template-columns: 1fr !important;
     }
 }
+
+
+/* Professional employee profile cards */
+.staff-profile-card {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 30px;
+}
+.staff-profile-heading {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #e5edf5;
+}
+.staff-profile-avatar {
+    width: 68px;
+    height: 68px;
+    flex: 0 0 68px;
+    display: grid;
+    place-items: center;
+    border-radius: 18px;
+    color: #fff;
+    background: linear-gradient(135deg, #1769aa, #0d9488);
+    font-size: 27px;
+    font-weight: 700;
+}
+.staff-profile-kicker {
+    margin: 0 0 5px;
+    color: #0d9488;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+.staff-profile-heading h2 { margin: 0 0 5px; color: #102a43; }
+.staff-profile-heading p:last-child { margin: 0; color: #64748b; }
+.staff-profile-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 24px 0;
+}
+.staff-profile-details > div {
+    min-width: 0;
+    padding: 16px 18px;
+    border: 1px solid #e3ebf3;
+    border-radius: 12px;
+    background: #f8fbfe;
+}
+.staff-profile-details span { display: block; margin-bottom: 7px; color: #64748b; font-size: 12px; }
+.staff-profile-details strong { display: block; color: #17324d; font-size: 15px; overflow-wrap: anywhere; }
+.staff-profile-responsibility { padding: 18px 20px; border-radius: 12px; background: #eef7f8; color: #164e63; }
+.staff-profile-responsibility p { margin: 7px 0 0; line-height: 1.6; }
+@media (max-width: 640px) {
+    .staff-profile-card { padding: 20px; }
+    .staff-profile-details { grid-template-columns: 1fr; }
+}
+
+/* Shared typography and vehicle illustration for staff access pages */
+@font-face{font-family:Inter;src:url(assets/inter.woff2);font-weight:100 900;font-display:swap}
+body.staff-auth-page,body.staff-portal-page{font-family:Inter,system-ui,sans-serif;background:#f1f5fa!important}
+.staff-auth-page .vicms-auth-stage{background:#eaf1fa!important}
+.staff-auth-page .vicms-auth-visual{background:#173b5e url(assets/cover.svg) no-repeat center 54% / 73% auto!important;gap:195px}
+.staff-auth-page .vicms-auth-shell{box-shadow:0 12px 36px #173b5e16!important}
+.staff-auth-page .vicms-auth-visual:before,.staff-auth-page .vicms-auth-visual:after{display:none}
+.staff-auth-page .vicms-staff-submit:disabled{opacity:.65;cursor:progress}
+@media(max-width:960px){.staff-auth-page .vicms-auth-visual{background-image:none!important;gap:20px}}
+@media(max-width:650px){.staff-portal-page .staff-role-grid{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:650px){
+ .staff-auth-page .vicms-auth-visual{display:none!important}
+ .staff-auth-page .vicms-auth-stage{min-height:calc(100dvh - 160px);align-content:center}
+ .staff-auth-page .staff-header{padding:14px;gap:10px}
+ .staff-auth-page .staff-back-link{font-size:12px}
+}

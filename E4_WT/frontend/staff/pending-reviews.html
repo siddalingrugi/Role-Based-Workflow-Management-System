@@ -5,26 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pending Reviews | VICMS</title>
     <link rel="stylesheet" href="/css/vicms-theme.css">
-    <link rel="stylesheet" href="/staff/staff.css">
+    <link rel="stylesheet" href="/staff/workspace.css">
 </head>
 <body class="staff-dashboard-page">
     <div class="staff-dashboard-layout">
         <aside class="staff-sidebar">
-            <a href="/staff" class="staff-dashboard-brand"><span class="staff-brand-icon">V</span><span>VICMS<br>CLAIMS</span></a>
-            <p class="staff-sidebar-label">CLAIMS DEPARTMENT</p>
+            <a href="/staff" class="brand"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#shield-check"/></svg><span>VICMS<small>Claims Officer</small></span></a>
             <nav class="staff-sidebar-nav">
-                <a href="/staff/claims-officer/dashboard"><span>▦</span> Overview</a>
-                <a href="/staff/all-claims.html"><span>▤</span> All Claims</a>
-                <a href="/staff/pending-reviews.html" class="active"><span>◷</span> Pending Reviews</a>
-                <a href="/staff/under-investigation.html"><span>🔍</span> Under Investigation</a>
-                <a href="/staff/correction-requests.html"><span>✎</span> Correction Requests</a>
-                <a href="/staff/assessment-review.html"><span>📝</span> Assessment Review</a>
-                <a href="/staff/approved-claims.html"><span>✓</span> Approved Claims</a>
-                <a href="/staff/rejected-claims.html"><span>✕</span> Rejected Claims</a>
-                <a href="/staff/audit-history.html"><span>📜</span> Audit History</a>
-                <a href="/staff/my-profile.html"><span>♙</span> Profile</a>
+                <a href="/staff/claims-officer/dashboard"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#layout-dashboard"/></svg>Overview</a>
+                <a href="/staff/all-claims.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#files"/></svg>All Claims</a>
+                <a href="/staff/pending-reviews.html" class="active" aria-current="page"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#clock-3"/></svg>Pending Reviews</a>
+                <a href="/staff/under-investigation.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#search"/></svg>Under Investigation</a>
+                <a href="/staff/correction-requests.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#file-pen"/></svg>Correction Requests</a>
+                <a href="/staff/assessment-review.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#clipboard-check"/></svg>Assessment Review</a>
+                <a href="/staff/approved-claims.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#circle-check"/></svg>Approved Claims</a>
+                <a href="/staff/rejected-claims.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#circle-x"/></svg>Rejected Claims</a>
+                <a href="/staff/audit-history.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#history"/></svg>Audit History</a>
+                <a href="/staff/my-profile.html"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#user-round"/></svg>Profile</a>
             </nav>
-            <div class="staff-sidebar-bottom"><button type="button" id="staffLogoutButton"><span>↪</span> Logout</button></div>
+            <div class="staff-sidebar-bottom"><button type="button" id="staffLogoutButton"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#log-out"/></svg>Logout</button></div>
         </aside>
 
         <main class="staff-dashboard-main">
@@ -49,10 +48,10 @@
                 <section class="staff-dashboard-section">
                     <div class="staff-section-heading">
                         <h2>Triage &amp; Final Review Queue</h2>
-                        <p>Includes claims in <code>SUBMITTED</code>, <code>UNDER_REVIEW</code>, <code>REPAIR_DOCUMENTS_PENDING</code>, and <code>CLAIMS_OFFICER_REVIEW</code>.</p>
+                        <p>Review new claims and cases awaiting a decision.</p>
                     </div>
                     <div class="table-toolbar">
-                        <input type="search" id="claimSearch" class="admin-search" placeholder="Search claim #, customer or policy #">
+                        <input type="search" id="claimSearch" class="admin-search" aria-label="Search claim #, customer or policy #" placeholder="Search claims…">
                         <button type="button" id="resetFiltersButton" class="staff-secondary-button">Reset</button>
                     </div>
                     <p id="claimsResultCount" class="table-page-info">Loading...</p>

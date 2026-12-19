@@ -300,6 +300,8 @@ router.post("/:claimId/reimbursements", ...FINANCE, async (req, res) => {
     if (
         !Number.isSafeInteger(claimId) ||
         claimId <= 0 ||
+        !["string", "number"].includes(typeof req.body.amount) ||
+        !/^\d+(?:\.\d{1,2})?$/.test(String(req.body.amount)) ||
         !Number.isFinite(amount) ||
         amount <= 0 ||
         amount > 9999999999.99 ||

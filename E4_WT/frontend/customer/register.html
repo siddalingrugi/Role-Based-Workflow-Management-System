@@ -1,71 +1,107 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verification Guide | VICMS Customer Portal</title>
-    <link rel="stylesheet" href="/css/vicms-theme.css">
-    <link rel="stylesheet" href="/customer/customer.css">
-</head>
-<body class="customer-auth-page">
-    <header class="customer-header">
-        <a href="/customer" class="brand" aria-label="VICMS Customer Portal">
-            <span class="brand-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M5 14l1.5-4.5A2 2 0 0 1 8.4 8h7.2a2 2 0 0 1 1.9 1.5L19 14" />
-                    <rect x="3" y="13" width="18" height="5" rx="2" />
-                    <circle cx="7.5" cy="18" r="1.5" />
-                    <circle cx="16.5" cy="18" r="1.5" />
-                </svg>
-            </span>
-            <span>VICMS CUSTOMER</span>
-        </a>
-        <div class="customer-header-actions">
-            <a href="/customer" class="header-login">Back to Customer Portal</a>
-        </div>
-    </header>
-
-    <main class="vicms-auth-stage">
-        <div class="vicms-auth-shell">
-            <aside class="vicms-auth-visual">
-                <div>
-                    <span class="vicms-auth-visual-tag">Account Notice</span>
-                    <h2>Verified Policyholder Access Only</h2>
-                    <p>Customer access verifies directly against existing policyholder records using Policyholder ID and Date of Birth.</p>
-                </div>
-                <ul class="vicms-auth-points">
-                    <li>No separate email or password is created by customers</li>
-                    <li>Protects policyholders against unauthorized account spoofing</li>
-                    <li>Immediate access to policies, vehicles, and claim history</li>
-                </ul>
-            </aside>
-
-            <section class="vicms-auth-panel">
-                <div class="vicms-auth-panel-head">
-                    <p class="eyebrow">Policyholder Verification Notice</p>
-                    <h1>Self-Signup Not Supported</h1>
-                    <p>Self-registration and customer passwords are not stored in the policyholder registry.</p>
-                </div>
-
-                <div class="vicms-alert is-warning" style="margin-bottom: 20px;">
-                    <strong>Verification requirement:</strong> Please sign in with your existing <code>policyholder_id</code> and <code>date_of_birth</code> on the Policyholder Login page.
-                </div>
-
-                <a href="/customer/login" class="vicms-auth-submit" style="text-decoration:none;">
-                    Go to Policyholder Login <span>→</span>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Verification guide | VICMS Customer Portal</title>
+        <link rel="preload" href="/customer/assets/inter.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="stylesheet" href="/css/vicms-theme.css" />
+        <link rel="stylesheet" href="/customer/customer.css" />
+    </head>
+    <body class="public register">
+        <a class="skip" href="#main">Skip to content</a>
+        <header class="public-header">
+            <div class="wrap">
+                <a class="brand" href="/customer">
+                    <svg viewBox="0 0 40 44" width="38" height="42" aria-hidden="true">
+                        <path fill="currentColor" d="M20 1 38 8v11c0 11-8 19-18 24C10 38 2 30 2 19V8Z" />
+                        <path fill="#0f9d94" d="M20 1 38 8v11c0 11-8 19-18 24Z" />
+                        <path
+                            d="m11 19 7 7 12-13"
+                            fill="none"
+                            stroke="#fff"
+                            stroke-width="4"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                    <span>
+                        VICMS
+                        <small>Customer Portal</small>
+                    </span>
                 </a>
-
-                <div class="vicms-auth-footer">
-                    <span>Need the portal home?</span>
-                    <a href="/customer">Return to Customer Portal</a>
-                </div>
-            </section>
-        </div>
-    </main>
-
-    <footer class="customer-footer">
-        <span>Vehicle Insurance Claim Management System (VICMS) · Customer Portal</span>
-        <span>Verified Policyholder Access</span>
-    </footer>
-</body>
+                <a href="/customer" class="text-link">
+                    <svg class="icon" aria-hidden="true">
+                        <use href="/customer/assets/icons.svg#arrow-left"></use>
+                    </svg>
+                    Customer home
+                </a>
+            </div>
+        </header>
+        <main id="main">
+            <div class="auth-shell">
+                <aside class="auth-art">
+                    <p class="kicker">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#shield-check"></use>
+                        </svg>
+                        Vehicle insurance
+                    </p>
+                    <h2>Access your account.</h2>
+                    <p>
+                        Existing policyholders can sign in directly. You won’t need to create a password or
+                        register again.
+                    </p>
+                </aside>
+                <section class="auth-panel">
+                    <h1>Sign-in guide</h1>
+                    <p>Have your insurance details ready.</p>
+                    <ol class="guide">
+                        <li>
+                            <strong>Find your policyholder ID</strong>
+                            <p>
+                                Use the numeric ID assigned to you by your insurer. Your policy number
+                                identifies your cover.
+                            </p>
+                        </li>
+                        <li>
+                            <strong>Enter your date of birth</strong>
+                            <p>Choose the day, month and year on your insurance record.</p>
+                        </li>
+                        <li>
+                            <strong>Verify and sign in</strong>
+                            <p>
+                                Once your details match, your dashboard opens. Sign out when you finish on a
+                                shared device.
+                            </p>
+                        </li>
+                    </ol>
+                    <details>
+                        <summary>What if my details don’t match?</summary>
+                        <p>
+                            Check the ID and birth date and try again. If you need your ID or a correction,
+                            contact your insurer. New accounts can’t be created here.
+                        </p>
+                    </details>
+                    <a class="customer-btn" href="/customer/login">
+                        <svg class="icon" aria-hidden="true">
+                            <use href="/customer/assets/icons.svg#log-in"></use>
+                        </svg>
+                        Go to sign-in
+                    </a>
+                </section>
+            </div>
+        </main>
+        <footer class="public-footer">
+            <div class="wrap">
+                <span>Vehicle Insurance Claim Management System</span>
+                <a href="/customer/login">
+                    Policyholder sign-in
+                    <svg class="icon" aria-hidden="true">
+                        <use href="/customer/assets/icons.svg#arrow-right"></use>
+                    </svg>
+                </a>
+            </div>
+        </footer>
+    </body>
 </html>

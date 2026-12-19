@@ -5,27 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Surveyor Workspace | VICMS</title>
     <link rel="stylesheet" href="/css/vicms-theme.css">
-    <link rel="stylesheet" href="/staff/staff.css">
+    <link rel="stylesheet" href="/staff/workspace.css">
 </head>
 <body class="staff-dashboard-page">
     <div class="staff-dashboard-layout">
         <aside class="staff-sidebar">
-            <a href="/staff" class="staff-dashboard-brand">
-                <span class="staff-brand-icon">V</span>
-                <span>VICMS<br>SURVEYOR</span>
-            </a>
-            <p class="staff-sidebar-label">SURVEY DEPARTMENT</p>
+            <a href="/staff" class="brand"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#shield-check"/></svg><span>VICMS<small>Surveyor</small></span></a>
             <nav class="staff-sidebar-nav" id="surveyorNavigation">
-                <a href="#dashboard" class="active" data-section="dashboard"><span>▦</span> Overview</a>
-                <a href="#assignedClaims" data-section="assignedClaims"><span>📋</span> Assigned Claims</a>
-                <a href="#pendingAssessments" data-section="pendingAssessments"><span>◷</span> Pending Assessments</a>
-                <a href="#assessmentHistory" data-section="assessmentHistory"><span>✓</span> Completed Assessments</a>
-                <a href="#assessmentDetails" data-section="assessmentDetails"><span>📄</span> Assessment Details</a>
-                <a href="#submitAssessment" data-section="submitAssessment"><span>✎</span> Submit Assessment</a>
-                <a href="#myProfile" data-section="myProfile"><span>♙</span> Profile</a>
+                <a href="#dashboard" class="active" aria-current="page" data-section="dashboard"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#layout-dashboard"/></svg>Overview</a>
+                <a href="#assignedClaims" data-section="assignedClaims"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#clipboard-list"/></svg>Assigned Claims</a>
+                <a href="#pendingAssessments" data-section="pendingAssessments"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#clock-3"/></svg>Pending Assessments</a>
+                <a href="#assessmentHistory" data-section="assessmentHistory"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#circle-check"/></svg>Completed Assessments</a>
+                <a href="#assessmentDetails" data-section="assessmentDetails"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#file-search"/></svg>Assessment Details</a>
+                <a href="#submitAssessment" data-section="submitAssessment"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#clipboard-pen"/></svg>Submit Assessment</a>
+                <a href="#myProfile" data-section="myProfile"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#user-round"/></svg>Profile</a>
             </nav>
             <div class="staff-sidebar-bottom">
-                <button type="button" id="staffLogoutButton"><span>↪</span> Logout</button>
+                <button type="button" id="staffLogoutButton"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#log-out"/></svg>Logout</button>
             </div>
         </aside>
 
@@ -48,27 +44,27 @@
             </header>
 
             <section class="staff-dashboard-content">
-                <!-- 1. OVERVIEW -->
+                <p class="form-message error" id="surveyError" role="alert"></p>
                 <section class="staff-section-view" id="dashboard">
                     <div class="staff-welcome-banner">
                         <div>
-                            <p>SURVEY &amp; INSPECTION DEPARTMENT</p>
+                            <span class="staff-welcome-label">Vehicle inspections</span>
                             <h1>Welcome, <span id="welcomeStaffName">Surveyor</span>!</h1>
-                            <p>Inspect assigned vehicle claims, evaluate damage against vehicle valuation, and file assessment reports.</p>
+                            <p>Review vehicles in the shared queue, document damage and estimate repairs.</p>
                         </div>
-                        <div class="staff-welcome-icon">🔍</div>
+
                     </div>
 
                     <section class="staff-dashboard-section">
                         <div class="staff-section-heading">
                             <h2>Surveyor Summary</h2>
-                            <p>Live counts from <code>claims</code> and <code>assessments</code></p>
+                            <p>Team inspection queue and your completed reports.</p>
                         </div>
                         <div class="staff-dashboard-stats">
-                            <article class="staff-stat-card"><div class="staff-stat-icon">▤</div><p>Investigation Claims</p><h3 id="totalInvestigationClaims">—</h3></article>
-                            <article class="staff-stat-card"><div class="staff-stat-icon">◷</div><p>Pending Assessments</p><h3 id="pendingAssessmentsCount">—</h3></article>
-                            <article class="staff-stat-card"><div class="staff-stat-icon">✓</div><p>Completed By Me</p><h3 id="completedAssessmentsCount">—</h3></article>
-                            <article class="staff-stat-card"><div class="staff-stat-icon">₹</div><p>Total Repair Estimates</p><h3 id="totalRepairEstimate">—</h3></article>
+                            <article class="staff-stat-card"><div class="staff-stat-icon"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#files"/></svg></div><p>Investigation Claims</p><h3 id="totalInvestigationClaims">—</h3></article>
+                            <article class="staff-stat-card"><div class="staff-stat-icon"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#clock-3"/></svg></div><p>Pending Assessments</p><h3 id="pendingAssessmentsCount">—</h3></article>
+                            <article class="staff-stat-card"><div class="staff-stat-icon"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#circle-check"/></svg></div><p>Completed By Me</p><h3 id="completedAssessmentsCount">—</h3></article>
+                            <article class="staff-stat-card"><div class="staff-stat-icon"><svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#indian-rupee"/></svg></div><p>Total Repair Estimates</p><h3 id="totalRepairEstimate">—</h3></article>
                         </div>
                     </section>
 
@@ -78,19 +74,19 @@
                         </div>
                         <div class="staff-quick-actions">
                             <a href="#assignedClaims" data-section="assignedClaims" class="staff-action-card">
-                                <span>📋</span>
+                                <svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#clipboard-list"/></svg>
                                 <h3>Assigned Claims</h3>
                                 <p>Review claims awaiting inspection in tabular view.</p>
                                 <small>Open Assigned Claims →</small>
                             </a>
                             <a href="#pendingAssessments" data-section="pendingAssessments" class="staff-action-card">
-                                <span>◷</span>
+                                <svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#clock-3"/></svg>
                                 <h3>Pending Assessments</h3>
                                 <p>Inspect vehicle details and start an assessment report.</p>
                                 <small>Open Pending Queue →</small>
                             </a>
                             <a href="#assessmentHistory" data-section="assessmentHistory" class="staff-action-card">
-                                <span>✓</span>
+                                <svg class="glyph" aria-hidden="true"><use href="/staff/assets/icons.svg#circle-check"/></svg>
                                 <h3>Completed Assessments</h3>
                                 <p>Browse previously submitted assessment reports.</p>
                                 <small>View History →</small>
@@ -104,10 +100,10 @@
                     <section class="staff-dashboard-section">
                         <div class="staff-section-heading">
                             <h2>Assigned Claims</h2>
-                            <p>Claims in <code>ASSESSMENT_PENDING</code> awaiting your inspection.</p>
+                            <p>The shared inspection queue for surveyors.</p>
                         </div>
                         <div class="table-toolbar">
-                            <input type="search" id="assignedSearch" class="admin-search" placeholder="Search claim #, customer, policy #, make, model or VIN">
+                            <input type="search" id="assignedSearch" class="admin-search" aria-label="Search claim #, customer, policy #, make, model or VIN" placeholder="Search claims or reports…">
                             <span id="assignedPageInfo" class="table-page-info">Page 1</span>
                             <div>
                                 <button type="button" id="assignedPrev" class="staff-secondary-button">Previous</button>
@@ -158,7 +154,7 @@
                             <p>Assessment reports submitted by you.</p>
                         </div>
                         <div class="table-toolbar">
-                            <input type="search" id="historySearch" class="admin-search" placeholder="Search claim #, reference, customer or damage description">
+                            <input type="search" id="historySearch" class="admin-search" aria-label="Search claim #, reference, customer or damage description" placeholder="Search claims or reports…">
                         </div>
                         <div id="assessmentHistoryContainer">Loading assessment history...</div>
                         <div class="staff-quick-actions surveyor-pagination">
@@ -177,11 +173,9 @@
                             <p>Full vehicle, policy, reported loss, and assessment record.</p>
                         </div>
                         <div class="table-toolbar">
-                            <input type="number" id="surveyorDetailClaimId" class="admin-search" min="1" placeholder="Enter Claim ID to inspect">
+                            <input type="number" id="surveyorDetailClaimId" class="admin-search" min="1" aria-label="Enter Claim ID to inspect" placeholder="Enter Claim ID to inspect">
                             <button type="button" id="surveyorLoadDetailBtn" class="staff-primary-button">Load Details</button>
-                            <button type="button" id="surveyorDaaLookupBtn" class="staff-secondary-button">E1 Binary Search Verify</button>
                         </div>
-                        <p id="surveyorDaaMsg" class="form-message" role="status"></p>
                         <div id="surveyorDetailContainer">
                             <div class="vicms-empty-box">
                                 <strong>No claim selected</strong>
@@ -229,22 +223,19 @@
 
                 <!-- 7. PROFILE -->
                 <section class="staff-section-view" id="myProfile" hidden>
-                    <div class="staff-welcome-banner">
-                        <div>
-                            <p>SURVEY DEPARTMENT</p>
-                            <h1>Surveyor Profile</h1>
-                            <p>Authenticated Surveyor account details.</p>
+
+                    <section class="staff-dashboard-section staff-profile-card">
+                        <div class="staff-profile-heading">
+                            <div class="staff-profile-avatar" id="profileInitial">S</div>
+                            <div><p class="staff-profile-kicker">EMPLOYEE PROFILE</p><h2 id="profileHeadingName">Surveyor</h2><p>Surveyor · Vehicle Inspection</p></div>
                         </div>
-                    </div>
-                    <section class="staff-dashboard-section">
-                        <div class="admin-system-info">
-                            <div><span>Staff ID</span><strong id="profileStaffId">—</strong></div>
+                        <div class="staff-profile-details">
+                            <div><span>Employee ID</span><strong id="profileStaffId">—</strong></div>
                             <div><span>Full Name</span><strong id="profileStaffName">—</strong></div>
-                            <div><span>Username</span><strong id="profileStaffUsername">—</strong></div>
-                            <div><span>Role</span><strong id="profileStaffRole">SURVEYOR</strong></div>
-                            <div><span>Account Status</span><strong id="profileAccountStatus">Active</strong></div>
-                            <div><span>Database</span><strong>kaggle_auto_insurance_db</strong></div>
+                            <div><span>Position</span><strong>Surveyor</strong></div>
+                            <div><span>Department</span><strong>Vehicle Inspection</strong></div>
                         </div>
+                        <div class="staff-profile-responsibility"><strong>Role responsibilities</strong><p>Review vehicles in the shared queue, document damage and estimate repairs.</p></div>
                     </section>
                 </section>
             </section>

@@ -322,11 +322,11 @@ router.post("/claims", customerAuth, async (req, res) => {
                 const lockName = "vehicle_insurance_claim_creation";
 
                 const initialCheck = validateInitialStatus(CLAIM_STATUS.SUBMITTED);
-    if (!initialCheck.valid) {
-        return res.status(400).json({ success: false, message: initialCheck.message });
-    }
+                if (!initialCheck.valid) {
+                    return res.status(400).json({ success: false, message: initialCheck.message });
+                }
 
-    try {
+                try {
                     connection = await db.promise().getConnection();
 
                     const [lockRows] = await connection.query(
@@ -443,12 +443,9 @@ router.post("/claims", customerAuth, async (req, res) => {
                 } finally {
                     if (connection) {
                         if (lockAcquired) {
-                            const initialCheck = validateInitialStatus(CLAIM_STATUS.SUBMITTED);
-    if (!initialCheck.valid) {
-        return res.status(400).json({ success: false, message: initialCheck.message });
-    }
 
-    try {
+
+                            try {
                                 await connection.query("SELECT RELEASE_LOCK(?)", [lockName]);
                             } catch (err) {
                                 console.error("Lock release error:", err.message);
@@ -865,11 +862,11 @@ router.post("/claims/:claimId/resubmit", customerAuth, async (req, res) => {
             task: async () => {
                 let connection;
                 const initialCheck = validateInitialStatus(CLAIM_STATUS.SUBMITTED);
-    if (!initialCheck.valid) {
-        return res.status(400).json({ success: false, message: initialCheck.message });
-    }
+                if (!initialCheck.valid) {
+                    return res.status(400).json({ success: false, message: initialCheck.message });
+                }
 
-    try {
+                try {
                     connection = await db.promise().getConnection();
                     await connection.beginTransaction();
 
@@ -935,7 +932,7 @@ router.post("/claims/:claimId/resubmit", customerAuth, async (req, res) => {
                         }
                     };
                 } catch (err) {
-                    if (connection) await connection.rollback().catch(() => {});
+                    if (connection) await connection.rollback().catch(() => { });
                     throw err;
                 } finally {
                     if (connection) connection.release();
@@ -985,11 +982,11 @@ router.post("/claims/:claimId/provide-info", customerAuth, async (req, res) => {
             task: async () => {
                 let connection;
                 const initialCheck = validateInitialStatus(CLAIM_STATUS.SUBMITTED);
-    if (!initialCheck.valid) {
-        return res.status(400).json({ success: false, message: initialCheck.message });
-    }
+                if (!initialCheck.valid) {
+                    return res.status(400).json({ success: false, message: initialCheck.message });
+                }
 
-    try {
+                try {
                     connection = await db.promise().getConnection();
                     await connection.beginTransaction();
 
@@ -1031,7 +1028,7 @@ router.post("/claims/:claimId/provide-info", customerAuth, async (req, res) => {
                         }
                     };
                 } catch (err) {
-                    if (connection) await connection.rollback().catch(() => {});
+                    if (connection) await connection.rollback().catch(() => { });
                     throw err;
                 } finally {
                     if (connection) connection.release();
